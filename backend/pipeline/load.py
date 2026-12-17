@@ -24,6 +24,23 @@ def load_prices(rows):
         with conn.cursor() as cur:
             cur.executemany(sql, rows_in_order)
 
+def start_run():
+    sql = "INSERT INTO pipeline_runs (status_i) VALUES ('running') RETURNING id"
+    with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+        with conn.cursor() as cur:
+            cur.execute(sql)
+            return cur.fetchone()[0]      
+
+def finish_run(run_id, status, rows_loaded, error_message):
+    sql = """
+        UPDATE pipeline_runs
+        SET finished_at = now(), status_i = %s, rows_loaded = %s, error_message = %s
+        WHERE id = %s
+    """
+    with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+        with conn.cursor() as cur:
+            cur.execute(sql, (status, rows_loaded, error_message, run_id))
+
 def main():
     load_fx(fetch_fx("2026-12-10"))
     load_prices(fetch_prices("AAPL", "2026-12-07", "2026-12-12"))
