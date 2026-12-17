@@ -12,5 +12,10 @@ daily_changes AS (
   FROM transactions
   GROUP BY instrument_id, trade_date
 )
-SELECT * FROM daily_changes
-ORDER BY instrument_id, trade_date;
+SELECT g.day, g.symbol,
+       SUM(COALESCE(c.qty_change, 0))
+         OVER (PARTITION BY g.instrument_id ORDER BY g.day) AS holding
+FROM grid g
+LEFT JOIN daily_changes c
+  ON c.instrument_id = g.instrument_id AND c.trade_date = g.day
+ORDER BY g.symbol, g.day;
