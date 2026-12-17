@@ -41,6 +41,13 @@ def finish_run(run_id, status, rows_loaded, error_message):
         with conn.cursor() as cur:
             cur.execute(sql, (status, rows_loaded, error_message, run_id))
 
+def get_symbols():
+    sql = "SELECT symbol FROM instruments ORDER BY id"
+    with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+        with conn.cursor() as cur:
+            cur.execute(sql)
+            return [row[0] for row in cur.fetchall()]
+
 def main():
     load_fx(fetch_fx("2026-12-10"))
     load_prices(fetch_prices("AAPL", "2026-12-07", "2026-12-12"))

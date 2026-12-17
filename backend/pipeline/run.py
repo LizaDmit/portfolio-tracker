@@ -1,19 +1,19 @@
 import logging
 from pipeline.fetch_prices import fetch_prices
 from pipeline.fetch_fx import fetch_fx
-from pipeline.load import load_prices, load_fx, start_run, finish_run
+from pipeline.load import load_prices, load_fx, start_run, finish_run, get_symbols
 from pipeline.retry import retry
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logging.getLogger("httpx").setLevel(logging.WARNING)
 log = logging.getLogger(__name__)
 
-SYMBOLS = ["AAPL", "0700.HK", "SAP.DE", "SPY", "FAKE123"]
-
 def main():
     run_id = start_run()
     total = 0                       
     errors = []
+    SYMBOLS = get_symbols()
+
     for symbol in SYMBOLS:
         try:
             rows = retry(fetch_prices, symbol, "2026-12-07", "2026-12-12")
