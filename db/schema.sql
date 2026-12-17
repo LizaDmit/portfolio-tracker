@@ -44,8 +44,7 @@ CREATE TABLE quality_issues (id SERIAL PRIMARY KEY,
                             created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
                             resolved_at TIMESTAMPTZ);
 
-
-
+CREATE INDEX idx_transactions_instrument_date ON transactions (instrument_id, trade_date);
 
 
 
