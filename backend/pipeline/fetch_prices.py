@@ -2,15 +2,14 @@ import yfinance as yf
 
 
 def fetch_prices(symbol, start, end):
+    
+    df = yf.Ticker(symbol).history(start=start, end=end)
     if df.empty:
         raise ValueError(f"no prices for {symbol}")
     
-    df = yf.Ticker(symbol).history(start=start, end=end)
     rows = []
     for day, close in zip(df.index.strftime("%Y-%m-%d"), df["Close"]):
         rows.append((symbol, day, float(close)))
-    if not rows:
-        raise ValueError(f"no prices for {symbol}")
     
     return rows
 
