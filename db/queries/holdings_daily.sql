@@ -5,6 +5,12 @@ grid AS (
   SELECT d.day, i.id AS instrument_id, i.symbol
   FROM days d
   CROSS JOIN instruments i
+),
+daily_changes AS (
+  SELECT instrument_id, trade_date,
+         SUM(CASE WHEN side = 'SELL'  THEN -quantity ELSE quantity END) AS qty_change
+  FROM transactions
+  GROUP BY instrument_id, trade_date
 )
-SELECT * FROM grid
-ORDER BY symbol, day;
+SELECT * FROM daily_changes
+ORDER BY instrument_id, trade_date;
