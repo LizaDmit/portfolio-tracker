@@ -6,6 +6,7 @@ from pipeline.fetch_prices import fetch_prices
 from pipeline.fetch_fx import fetch_fx
 from pipeline.load import load_prices, load_fx, start_run, finish_run, get_symbols
 from pipeline.retry import retry
+from pipeline.quality_checks import run_all_checks
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logging.getLogger("httpx").setLevel(logging.WARNING)
@@ -45,6 +46,8 @@ def main(start, end):
         day += timedelta(days=1)
 
     status = "success" if not errors else "failed"
+
+    run_all_checks(run_id, start, date.fromisoformat(end) - timedelta(days=1))
     finish_run(run_id, status, total, "; ".join(errors) or None)
     log.info("\nrun %s finished: %s, %s rows", run_id, status, total)
 
