@@ -16,7 +16,8 @@ INSERT INTO quality_issues (run_id, instrument_id, issue_date, check_name, detai
 SELECT %s, instrument_id, price_date, 'big_jump',
        'moved ' || ROUND(change * 100, 1) || ' pct vs previous close'
 FROM changes
-WHERE ABS(change) > 0.25;
+WHERE ABS(change) > 0.25
+ON CONFLICT (instrument_id, issue_date, check_name) DO NOTHING;
 """
 
 def check_big_jumps(run_id):

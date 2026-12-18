@@ -42,7 +42,8 @@ CREATE TABLE quality_issues (id SERIAL PRIMARY KEY,
                             check_name TEXT NOT NULL CHECK (check_name in ('missing_day', 'stale_price', 'big_jump', 'fetch_failed')),
                             details TEXT NOT NULL,
                             created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-                            resolved_at TIMESTAMPTZ);
+                            resolved_at TIMESTAMPTZ,
+                            UNIQUE (instrument_id, issue_date, check_name));
 
 CREATE INDEX idx_transactions_instrument_date ON transactions (instrument_id, trade_date);
 
