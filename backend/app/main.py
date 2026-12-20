@@ -1,7 +1,9 @@
 from fastapi import FastAPI, HTTPException, Depends
 from datetime import date
-from analytics.valuation import portfolio_value, holdings
+from analytics.valuation import portfolio_value, holdings, value_series
 from app.db import get_conn
+from analytics.returns import daily_returns, total_return
+from analytics.risk import max_drawdown, annual_volatility
 from app.schemas import TransactionIn
 
 app = FastAPI(title="Portfolio Tracker API")
@@ -29,3 +31,18 @@ def add_transaction(tx: TransactionIn, conn=Depends(get_conn)):
     ).fetchone()
     conn.commit()
     return {"id": row[0]}
+
+@app.get("/performance")
+def performance(start: date, end: date, base: str = "EUR", conn=Depends(get_conn)):
+    if start > end:
+        raise HTTPException(status_code=400, detail="start must be before end")
+    series = value_series(conn, start, end, base)
+    if len(series) < 2:
+        raise HTTPException(status_code=404, detail="Not enough data in this range")
+    values = [row["value"] for row in series]
+    return {
+        "series": series,
+        "total_return": total_return(values),
+        "max_drawdown": max_drawdown(values),
+        "volatility": annual_volatility(daily_returns(values)),
+    }

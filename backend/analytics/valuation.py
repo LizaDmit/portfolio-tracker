@@ -1,3 +1,5 @@
+from datetime import date, timedelta
+
 QUERY = """
 WITH holdings AS (
     SELECT instrument_id,
@@ -58,3 +60,13 @@ def holdings(conn, day, base="EUR"):
             "value": float(value),
         })
     return result
+
+def value_series(conn, start, end, base="EUR"):
+    day = start
+    res = []
+    while day <= end:
+        temp = portfolio_value(conn, day, base)
+        if temp is not None:
+            res.append({"day": day, "value": temp})
+        day += timedelta(days=1)
+    return res
