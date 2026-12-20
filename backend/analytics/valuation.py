@@ -11,7 +11,8 @@ WITH holdings AS (
 SELECT SUM(h.qty * p.close_i / COALESCE(fx.rate, 1) * COALESCE(b.rate, 1))
 FROM holdings h
 JOIN instruments i ON i.id = h.instrument_id
-JOIN prices p ON p.instrument_id = h.instrument_id AND p.price_date = %s
+JOIN prices p ON p.instrument_id = h.instrument_id AND p.price_date = (SELECT MAX(price_date) FROM prices 
+                                                    WHERE instrument_id =  h.instrument_id AND price_date <= %s)
 LEFT JOIN fx_rates fx ON fx.base_currency = 'EUR'
                      AND fx.quote_currency = i.currency
                      AND fx.rate_date = %s
