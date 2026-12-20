@@ -1,6 +1,6 @@
 from datetime import date
 import pytest
-from analytics.valuation import portfolio_value
+from analytics.valuation import portfolio_value, holdings
 
 
 def test_portfolio_value_eur(portfolio):

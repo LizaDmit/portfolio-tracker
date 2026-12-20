@@ -27,3 +27,18 @@ def test_summary_hkd(portfolio):
     app.dependency_overrides.clear()
     assert response.status_code == 200
     assert response.json()["value"] == pytest.approx(32191.48, abs=0.01)
+
+def test_add_transaction_ok(portfolio):
+    app.dependency_overrides[get_conn] = lambda: portfolio
+    response = client.post("/transactions", json={ "instrument_id": 1, "trade_date": "2026-12-09", "side": "BUY", "quantity": 5,
+                                                   "price": 238.30, "fee": 1})
+    app.dependency_overrides.clear()
+    assert response.status_code == 201
+    assert response.json()["id"] == 3
+
+def test_add_transaction_bad_side(portfolio):
+    app.dependency_overrides[get_conn] = lambda: portfolio
+    response = client.post("/transactions", json={ "instrument_id": 1, "trade_date": "2026-12-09", "side": "HOLD", "quantity": 5,
+                                                   "price": 238.30, "fee": 1})
+    app.dependency_overrides.clear()
+    assert response.status_code == 422
