@@ -42,3 +42,10 @@ def test_add_transaction_bad_side(portfolio):
                                                    "price": 238.30, "fee": 1})
     app.dependency_overrides.clear()
     assert response.status_code == 422
+
+def test_data_health_empty(db):
+    app.dependency_overrides[get_conn] = lambda: db
+    response = client.get("/data-health")
+    app.dependency_overrides.clear()
+    assert response.status_code == 200
+    assert response.json() == []

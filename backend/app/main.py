@@ -46,3 +46,16 @@ def performance(start: date, end: date, base: str = "EUR", conn=Depends(get_conn
         "max_drawdown": max_drawdown(values),
         "volatility": annual_volatility(daily_returns(values)),
     }
+
+@app.get("/data-health")
+def data_health(conn=Depends(get_conn)):
+    rows = conn.execute("""
+        SELECT i.symbol, q.issue_date, q.check_name, q.details
+        FROM quality_issues q
+        LEFT JOIN instruments i ON i.id = q.instrument_id
+        ORDER BY q.issue_date DESC
+    """).fetchall()
+    result = []
+    for symbol, issue_date, check_name, details in rows:
+        result.append({"symbol": symbol, "issue_date": issue_date, "check_name": check_name, "details": details})
+    return result
