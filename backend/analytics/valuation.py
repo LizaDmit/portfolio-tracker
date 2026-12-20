@@ -20,4 +20,7 @@ LEFT JOIN fx_rates b ON b.base_currency = 'EUR'
 
 def portfolio_value(conn, day, base="EUR"):
     row = conn.execute(QUERY, (day, day, day, base, day)).fetchone()
+
+    if row[0] is None:
+        return None
     return float(row[0])
