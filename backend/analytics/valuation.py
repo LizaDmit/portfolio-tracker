@@ -1,3 +1,5 @@
+from datetime import date, timedelta
+
 QUERY = """
 WITH holdings AS (
     SELECT instrument_id,
@@ -18,6 +20,53 @@ LEFT JOIN fx_rates b ON b.base_currency = 'EUR'
                     AND b.rate_date = %s
 """
 
+QUERY_H = """
+WITH holdings AS (
+    SELECT instrument_id,
+        SUM(CASE WHEN side = 'BUY' THEN quantity ELSE -quantity END) AS qty
+    FROM transactions
+    WHERE trade_date <= %s
+    GROUP BY instrument_id
+)
+SELECT i.symbol, h.qty, p.close_i, h.qty * p.close_i / COALESCE(fx.rate, 1) * COALESCE(b.rate, 1)
+FROM holdings h
+JOIN instruments i ON i.id = h.instrument_id
+JOIN prices p ON p.instrument_id = h.instrument_id AND p.price_date = %s
+LEFT JOIN fx_rates fx ON fx.base_currency = 'EUR'
+                    AND fx.quote_currency = i.currency
+                    AND fx.rate_date = %s
+LEFT JOIN fx_rates b ON b.base_currency = 'EUR'
+                    AND b.quote_currency = %s
+                    AND b.rate_date = %s
+ORDER BY i.symbol
+"""
+
 def portfolio_value(conn, day, base="EUR"):
     row = conn.execute(QUERY, (day, day, day, base, day)).fetchone()
+
+    if row[0] is None:
+        return None
     return float(row[0])
+
+def holdings(conn, day, base="EUR"):
+    rows = conn.execute(QUERY_H, (day, day, day, base, day)).fetchall()
+
+    result = []
+    for symbol, qty, close, value in rows:
+        result.append({
+            "symbol": symbol,
+            "quantity": float(qty),
+            "close": float(close),
+            "value": float(value),
+        })
+    return result
+
+def value_series(conn, start, end, base="EUR"):
+    day = start
+    res = []
+    while day <= end:
+        temp = portfolio_value(conn, day, base)
+        if temp is not None:
+            res.append({"day": day, "value": temp})
+        day += timedelta(days=1)
+    return res
