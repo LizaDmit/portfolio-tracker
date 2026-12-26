@@ -71,3 +71,21 @@ def value_series(conn, start, end, base="EUR"):
             res.append({"day": day, "value": temp})
         day += timedelta(days=1)
     return res
+
+def cash_flow(conn, day, base):
+    row = conn.execute("""
+        SELECT COALESCE(SUM(
+            CASE WHEN t.side = 'BUY' THEN t.quantity * t.price + t.fee ELSE -(t.quantity * t.price - t.fee) END
+            / COALESCE(fx.rate, 1) * COALESCE(b.rate, 1)
+        ), 0)
+        FROM transactions t
+        JOIN instruments i ON i.id = t.instrument_id
+        LEFT JOIN fx_rates fx ON fx.base_currency = 'EUR'
+                     AND fx.quote_currency = i.currency
+                     AND fx.rate_date = %s
+        LEFT JOIN fx_rates b ON b.base_currency = 'EUR'
+                    AND b.quote_currency = %s
+                    AND b.rate_date = %s
+        WHERE t.trade_date = %s
+    """, (day, base, day, day)).fetchone()
+    return float(row[0])

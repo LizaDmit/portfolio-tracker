@@ -1,6 +1,6 @@
 from datetime import date
 import pytest
-from analytics.valuation import portfolio_value, holdings
+from analytics.valuation import portfolio_value, holdings, cash_flow
 
 
 def test_portfolio_value_eur(portfolio):
@@ -25,3 +25,15 @@ def test_carries_forward_missing_price(portfolio):
         "INSERT INTO fx_rates (rate_date, base_currency, quote_currency, rate) "
         "VALUES ('2026-12-09', 'EUR', 'USD', 1.0530)")
     assert portfolio_value(portfolio, date(2026, 12, 9), "EUR") == pytest.approx(3944.66, abs=0.01)
+
+def test_cash_flow_buy_and_sell(portfolio):
+    portfolio.execute(
+        "INSERT INTO fx_rates (rate_date, base_currency, quote_currency, rate) "
+        "VALUES ('2026-12-10', 'EUR', 'USD', 1.0490)"
+    )
+    portfolio.execute( 
+        "INSERT INTO transactions (instrument_id, trade_date, side, quantity, price, fee) VALUES "
+        "((SELECT id FROM instruments WHERE symbol = 'AAPL'), '2026-12-10', 'BUY', 5, 235, 1), "
+        "((SELECT id FROM instruments WHERE symbol = 'AAPL'), '2026-12-10', 'SELL', 6, 240, 1)"
+    )
+    assert cash_flow(portfolio, date(2026, 12, 10), "EUR") == pytest.approx(-250.71, abs=0.01)
