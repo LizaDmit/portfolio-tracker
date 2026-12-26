@@ -37,3 +37,6 @@ def test_cash_flow_buy_and_sell(portfolio):
         "((SELECT id FROM instruments WHERE symbol = 'AAPL'), '2026-12-10', 'SELL', 6, 240, 1)"
     )
     assert cash_flow(portfolio, date(2026, 12, 10), "EUR") == pytest.approx(-250.71, abs=0.01)
+
+def test_carries_forward_missing_fx(portfolio):
+    assert portfolio_value(portfolio, date(2026, 12, 9), "EUR") == pytest.approx(3914.33, abs=0.01)
