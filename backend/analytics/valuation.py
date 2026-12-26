@@ -11,13 +11,20 @@ WITH holdings AS (
 SELECT SUM(h.qty * p.close_i / COALESCE(fx.rate, 1) * COALESCE(b.rate, 1))
 FROM holdings h
 JOIN instruments i ON i.id = h.instrument_id
-JOIN prices p ON p.instrument_id = h.instrument_id AND p.price_date = %s
+JOIN prices p ON p.instrument_id = h.instrument_id AND p.price_date = (SELECT MAX(price_date) FROM prices 
+                                                    WHERE instrument_id =  h.instrument_id AND price_date <= %s)
 LEFT JOIN fx_rates fx ON fx.base_currency = 'EUR'
                      AND fx.quote_currency = i.currency
-                     AND fx.rate_date = %s
+                     AND fx.rate_date = (SELECT MAX(rate_date) FROM fx_rates
+                                         WHERE base_currency = 'EUR'
+                                           AND quote_currency = i.currency
+                                           AND rate_date <= %s)
 LEFT JOIN fx_rates b ON b.base_currency = 'EUR'
                     AND b.quote_currency = %s
-                    AND b.rate_date = %s
+                    AND b.rate_date = (SELECT MAX(rate_date) FROM fx_rates
+                                       WHERE base_currency = 'EUR'
+                                         AND quote_currency = b.quote_currency
+                                         AND rate_date <= %s)
 """
 
 QUERY_H = """
@@ -66,7 +73,31 @@ def value_series(conn, start, end, base="EUR"):
     res = []
     while day <= end:
         temp = portfolio_value(conn, day, base)
-        if temp is not None:
+        if temp is not None and day.weekday() not in (5,6):
             res.append({"day": day, "value": temp})
         day += timedelta(days=1)
     return res
+
+def cash_flow(conn, day, base):
+    row = conn.execute("""
+        SELECT COALESCE(SUM(
+            CASE WHEN t.side = 'BUY' THEN t.quantity * t.price + t.fee ELSE -(t.quantity * t.price - t.fee) END
+            / COALESCE(fx.rate, 1) * COALESCE(b.rate, 1)
+        ), 0)
+        FROM transactions t
+        JOIN instruments i ON i.id = t.instrument_id
+        LEFT JOIN fx_rates fx ON fx.base_currency = 'EUR'
+                     AND fx.quote_currency = i.currency
+                     AND fx.rate_date = (SELECT MAX(rate_date) FROM fx_rates
+                                         WHERE base_currency = 'EUR'
+                                           AND quote_currency = i.currency
+                                           AND rate_date <= %s)
+        LEFT JOIN fx_rates b ON b.base_currency = 'EUR'
+                            AND b.quote_currency = %s
+                            AND b.rate_date = (SELECT MAX(rate_date) FROM fx_rates
+                                            WHERE base_currency = 'EUR'
+                                                AND quote_currency = b.quote_currency
+                                                AND rate_date <= %s)
+        WHERE t.trade_date = %s
+    """, (day, base, day, day)).fetchone()
+    return float(row[0])
