@@ -1,0 +1,50 @@
+import { Suspense } from "react";
+import SummaryCard from "@/components/SummaryCard";
+import HoldingsTable from "@/components/HoldingsTable";
+import { getHoldings, getPerformance } from "@/lib/api";
+import ValueChart from "@/components/ValueChart";
+import DrawdownChart from "@/components/DrawdownChart";
+
+async function SummaryCards() {
+  const perf = await getPerformance("2026-12-01", "2026-12-11");
+  const lastDay = perf.series[perf.series.length - 1];
+  return (
+    <div className="grid grid-cols-3 gap-4">
+      <SummaryCard title="Portfolio value" value={`€${lastDay.value.toFixed(2)}`} />
+      <SummaryCard title="Total return" value={`${(perf.total_return * 100).toFixed(1)}%`} />
+      <SummaryCard title="Max drawdown" value={`${(perf.max_drawdown * 100).toFixed(1)}%`} />
+    </div>
+  );
+}
+
+async function Holdings() {
+  const holdings = await getHoldings("2026-12-11");
+  return <HoldingsTable holdings={holdings} />;
+}
+
+async function Chart() {
+  const perf = await getPerformance("2026-12-01", "2026-12-11");
+  return (
+  <div>
+    <ValueChart series={perf.series} />
+    <DrawdownChart series={perf.series} />
+  </div>
+);
+}
+
+export default function Home() {
+  return (
+    <main className="p-8">
+      <h1 className="mb-4 text-3xl font-bold">Portfolio Tracker</h1>
+      <Suspense fallback={<p>Loading...</p>}>
+        <SummaryCards />
+      </Suspense>
+      <Suspense fallback={<p>Loading chart...</p>}>
+        <Chart />
+      </Suspense>
+      <Suspense fallback={<p>Loading holdings...</p>}>
+        <Holdings />
+      </Suspense>
+    </main>
+  );
+}

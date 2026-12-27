@@ -1,0 +1,31 @@
+const API_URL = "http://127.0.0.1:8000";
+
+export type Performance = {
+  series: { day: string; value: number, drawdown: number }[];
+  total_return: number;
+  max_drawdown: number;
+  volatility: number;
+};
+
+export async function getPerformance(start: string, end: string): Promise<Performance> {
+  const response = await fetch(`${API_URL}/performance?start=${start}&end=${end}`);
+  if (!response.ok) {
+    throw new Error(`API error: ${response.status}`);
+  }
+  return response.json();
+}
+
+export type Holding = {
+  symbol: string;
+  quantity: number;
+  close: number;
+  value: number;
+};
+
+export async function getHoldings(day: string): Promise<Holding[]> {
+  const response = await fetch(`${API_URL}/holdings?day=${day}`);
+  if (!response.ok) {
+    throw new Error(`API error: ${response.status}`);
+  }
+  return response.json();
+}

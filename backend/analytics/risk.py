@@ -9,12 +9,14 @@ def volatility(returns):
 def annual_volatility(returns):
     return volatility(returns) * math.sqrt(TRADING_DAYS)
 
-def max_drawdown(values):
+def drawdown_series(values):
     peak = values[0]
-    worst = 0
+    res = []
     for v in values:
         peak = max(v, peak)
         drawdown = v/peak - 1
-        worst = min(drawdown, worst)
-    return worst
+        res.append(drawdown)
+    return res
 
+def max_drawdown(values):
+    return min(drawdown_series(values))

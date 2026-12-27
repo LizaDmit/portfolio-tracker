@@ -3,6 +3,7 @@ name = "portfolio-tracker"
 version = "0.1.0"
 requires-python = ">=3.13"
 dependencies = [
+    "fastapi[standard]>=0.168.3",
     "httpx>=0.29.0",
     "psycopg[binary]>=3.3.10",
     "yfinance>=1.8.0",
