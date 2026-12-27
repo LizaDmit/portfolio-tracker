@@ -1,0 +1,26 @@
+import { Suspense } from "react";
+import SummaryCard from "@/components/SummaryCard";
+import { getPerformance } from "@/lib/api";
+
+async function SummaryCards() {
+  const perf = await getPerformance("2026-12-01", "2026-12-11");
+  const lastDay = perf.series[perf.series.length - 1];
+  return (
+    <div className="grid grid-cols-3 gap-4">
+      <SummaryCard title="Portfolio value" value={`€${lastDay.value.toFixed(2)}`} />
+      <SummaryCard title="Total return" value={`${(perf.total_return * 100).toFixed(1)}%`} />
+      <SummaryCard title="Max drawdown" value={`${(perf.max_drawdown * 100).toFixed(1)}%`} />
+    </div>
+  );
+}
+
+export default function Home() {
+  return (
+    <main className="p-8">
+      <h1 className="mb-4 text-3xl font-bold">Portfolio Tracker</h1>
+      <Suspense fallback={<p>Loading...</p>}>
+        <SummaryCards />
+      </Suspense>
+    </main>
+  );
+}
