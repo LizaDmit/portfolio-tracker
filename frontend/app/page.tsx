@@ -4,6 +4,7 @@ import HoldingsTable from "@/components/HoldingsTable";
 import { getHoldings, getPerformance } from "@/lib/api";
 import ValueChart from "@/components/ValueChart";
 import DrawdownChart from "@/components/DrawdownChart";
+import TransactionForm from "@/components/TransactionForm";
 
 async function SummaryCards() {
   const perf = await getPerformance("2026-12-01", "2026-12-11");
@@ -45,6 +46,7 @@ export default function Home() {
       <Suspense fallback={<p>Loading holdings...</p>}>
         <Holdings />
       </Suspense>
+    <TransactionForm />
     </main>
   );
 }

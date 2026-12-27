@@ -64,3 +64,14 @@ def data_health(conn=Depends(get_conn)):
     for symbol, issue_date, check_name, details in rows:
         result.append({"symbol": symbol, "issue_date": issue_date, "check_name": check_name, "details": details})
     return result
+
+@app.get("/instruments")
+def instruments(conn=Depends(get_conn)):
+    rows = conn.execute("""
+        SELECT i.id, i.symbol
+        FROM instruments i
+        ORDER BY i.symbol""").fetchall()
+    result = []
+    for id, symbol in rows:
+        result.append({"id": id, "symbol": symbol})
+    return result
