@@ -3,6 +3,7 @@ import SummaryCard from "@/components/SummaryCard";
 import HoldingsTable from "@/components/HoldingsTable";
 import { getHoldings, getPerformance } from "@/lib/api";
 import ValueChart from "@/components/ValueChart";
+import DrawdownChart from "@/components/DrawdownChart";
 
 async function SummaryCards() {
   const perf = await getPerformance("2026-12-01", "2026-12-11");
@@ -23,7 +24,12 @@ async function Holdings() {
 
 async function Chart() {
   const perf = await getPerformance("2026-12-01", "2026-12-11");
-  return <ValueChart series={perf.series} />;
+  return (
+  <div>
+    <ValueChart series={perf.series} />
+    <DrawdownChart series={perf.series} />
+  </div>
+);
 }
 
 export default function Home() {

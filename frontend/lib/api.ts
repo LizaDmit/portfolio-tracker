@@ -1,7 +1,7 @@
 const API_URL = "http://127.0.0.1:8000";
 
 export type Performance = {
-  series: { day: string; value: number }[];
+  series: { day: string; value: number, drawdown: number }[];
   total_return: number;
   max_drawdown: number;
   volatility: number;
