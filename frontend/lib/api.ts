@@ -29,3 +29,18 @@ export async function getHoldings(day: string): Promise<Holding[]> {
   }
   return response.json();
 }
+
+export type HealthIssue = {
+  symbol: string | null;
+  issue_date: string;
+  check_name: string;
+  details: string;
+};
+
+export async function getDataHealth(): Promise<HealthIssue[]> {
+  const response = await fetch(`${API_URL}/data-health`);
+  if (!response.ok) {
+    throw new Error(`API error: ${response.status}`);
+  }
+  return response.json();
+}
