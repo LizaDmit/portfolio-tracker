@@ -3,7 +3,7 @@ from datetime import date
 from analytics.valuation import portfolio_value, holdings, value_series, cash_flow
 from app.db import get_conn
 from analytics.returns import daily_returns, total_return, growth_index, time_weighted_return
-from analytics.risk import max_drawdown, annual_volatility
+from analytics.risk import max_drawdown, annual_volatility, drawdown_series
 from app.schemas import TransactionIn
 
 app = FastAPI(title="Portfolio Tracker API")
@@ -40,8 +40,11 @@ def performance(start: date, end: date, base: str = "EUR", conn=Depends(get_conn
     if len(series) < 3:
         raise HTTPException(status_code=404, detail="Not enough data in this range")
     values = [row["value"] for row in series]
-    flows = [cash_flow(conn, row["day"], "base") for row in series]
+    flows = [cash_flow(conn, row["day"], base) for row in series]
     index = growth_index(values, flows)
+    drawdowns = drawdown_series(index)
+    for row, drawdown in zip(series, drawdowns):
+        row["drawdown"] = drawdown
     return {
         "series": series,
         "total_return": time_weighted_return(values, flows),
