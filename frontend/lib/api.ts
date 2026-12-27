@@ -14,3 +14,18 @@ export async function getPerformance(start: string, end: string): Promise<Perfor
   }
   return response.json();
 }
+
+export type Holding = {
+  symbol: string;
+  quantity: number;
+  close: number;
+  value: number;
+};
+
+export async function getHoldings(day: string): Promise<Holding[]> {
+  const response = await fetch(`${API_URL}/holdings?day=${day}`);
+  if (!response.ok) {
+    throw new Error(`API error: ${response.status}`);
+  }
+  return response.json();
+}

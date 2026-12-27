@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import SummaryCard from "@/components/SummaryCard";
-import { getPerformance } from "@/lib/api";
+import HoldingsTable from "@/components/HoldingsTable";
+import { getHoldings, getPerformance } from "@/lib/api";
 
 async function SummaryCards() {
   const perf = await getPerformance("2026-12-01", "2026-12-11");
@@ -14,12 +15,20 @@ async function SummaryCards() {
   );
 }
 
+async function Holdings() {
+  const holdings = await getHoldings("2026-12-11");
+  return <HoldingsTable holdings={holdings} />;
+}
+
 export default function Home() {
   return (
     <main className="p-8">
       <h1 className="mb-4 text-3xl font-bold">Portfolio Tracker</h1>
       <Suspense fallback={<p>Loading...</p>}>
         <SummaryCards />
+      </Suspense>
+      <Suspense fallback={<p>Loading holdings...</p>}>
+        <Holdings />
       </Suspense>
     </main>
   );
