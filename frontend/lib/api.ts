@@ -44,3 +44,16 @@ export async function getDataHealth(): Promise<HealthIssue[]> {
   }
   return response.json();
 }
+
+export type Instrument = {
+  symbol: string;
+  id: number;
+};
+
+export async function getInstruments(): Promise<Instrument[]> {
+  const response = await fetch(`${API_URL}/instruments`);
+  if (!response.ok) {
+    throw new Error(`API error: ${response.status}`);
+  }
+  return response.json();
+}
