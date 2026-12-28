@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException, Depends
+from fastapi.middleware.cors import CORSMiddleware
 from datetime import date
 from analytics.valuation import portfolio_value, holdings, value_series, cash_flow
 from app.db import get_conn
@@ -8,6 +9,12 @@ from app.schemas import TransactionIn
 
 app = FastAPI(title="Portfolio Tracker API")
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
 @app.get("/health")
 def health():
     return {"status": "ok"}

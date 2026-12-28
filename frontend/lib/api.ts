@@ -57,3 +57,23 @@ export async function getInstruments(): Promise<Instrument[]> {
   }
   return response.json();
 }
+
+export type NewTransaction = {
+  instrument_id: number;
+  trade_date: Date;
+  side: string;
+  quantity: number;
+  price: number;
+  fee: number;
+};
+
+export async function createTransaction(tx: NewTransaction) {
+  const response = await fetch(`${API_URL}/transactions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(tx),
+  });
+  if (!response.ok) {
+    throw new Error(`API error: ${response.status}`);
+  }
+}

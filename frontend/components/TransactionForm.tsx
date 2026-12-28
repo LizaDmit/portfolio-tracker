@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { type Instrument } from "@/lib/api";
+import { useState, type SyntheticEvent } from "react";
+import { createTransaction, type Instrument } from "@/lib/api";
+import { useRouter } from "next/navigation";
 
 export default function TransactionForm({ instruments }: { instruments: Instrument[] }) {
     const [quantity, setQuantity] = useState("");
@@ -11,13 +12,34 @@ export default function TransactionForm({ instruments }: { instruments: Instrume
     const [side, setSide] = useState("BUY");
     const [fee, setFee] = useState("0");
     const amount = Number(quantity) * Number(price);
+    const [message, setMessage] = useState("");
+    const router = useRouter();
+
+    async function handleSubmit(e: SyntheticEvent) {
+        e.preventDefault();
+        try {
+            await createTransaction({
+                instrument_id: Number(instrumentId),
+                trade_date: tradeDate,
+                side: side,
+                quantity: Number(quantity),
+                price: Number(price),
+                fee: Number(fee),
+            });
+            setMessage("Transaction saved.");
+            router.refresh();
+        } catch {
+            setMessage("Could not save the transaction.");
+        }
+    }
 
     return (
-        <form className="mt-8 flex max-w-sm flex-col gap-2">
+        <form className="mt-8 flex max-w-sm flex-col gap-2" onSubmit={handleSubmit}>
             <h2 className="text-xl font-semibold">Add transaction</h2>
             <label>
                 Stock
                 <select
+                    required
                     value={instrumentId}
                     onChange={(e) => setInstrumentId(e.target.value)}
                     className="ml-2 border px-2"
@@ -31,6 +53,8 @@ export default function TransactionForm({ instruments }: { instruments: Instrume
             <label>
                 Quantity
                 <input
+                    required
+                    min="1"
                     type="number"
                     value={quantity}
                     onChange={(e) => setQuantity(e.target.value)}
@@ -40,6 +64,8 @@ export default function TransactionForm({ instruments }: { instruments: Instrume
             <label>
                 Price
                 <input
+                    required
+                    min="0.01"
                     type="number"
                     step="any"
                     value={price}
@@ -50,6 +76,7 @@ export default function TransactionForm({ instruments }: { instruments: Instrume
             <label>
                 Trade Date
                 <input
+                    required
                     type="date"
                     value={tradeDate}
                     onChange={(e) => setTradeDate(e.target.value)}
@@ -70,6 +97,8 @@ export default function TransactionForm({ instruments }: { instruments: Instrume
             <label>
                 Fee
                 <input
+                    required
+                    min="0"
                     type="number"
                     step="any"
                     value={fee}
@@ -78,6 +107,8 @@ export default function TransactionForm({ instruments }: { instruments: Instrume
                 />
             </label>
             <p>Total: {side === "BUY" ? amount + Number(fee) : amount - Number(fee)}</p>
+            <button type="submit" className="rounded bg-blue-600 px-4 py-2 text-white">Save</button>
+            <p >{message}</p>
         </form>
     );
 }
