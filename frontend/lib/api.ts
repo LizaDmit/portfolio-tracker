@@ -1,7 +1,13 @@
 const API_URL = "http://127.0.0.1:8000";
 
 export type Performance = {
-  series: { day: string; value: number, drawdown: number }[];
+  series: {
+    day: string;
+    value: number;
+    drawdown: number;
+    portfolio_growth: number;
+    benchmark_growth: number | null;
+  }[];
   total_return: number;
   max_drawdown: number;
   volatility: number;
@@ -60,7 +66,7 @@ export async function getInstruments(): Promise<Instrument[]> {
 
 export type NewTransaction = {
   instrument_id: number;
-  trade_date: Date;
+  trade_date: string;
   side: string;
   quantity: number;
   price: number;

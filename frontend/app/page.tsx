@@ -4,6 +4,7 @@ import HoldingsTable from "@/components/HoldingsTable";
 import { getHoldings, getInstruments, getPerformance } from "@/lib/api";
 import ValueChart from "@/components/ValueChart";
 import DrawdownChart from "@/components/DrawdownChart";
+import BenchmarkChart from "@/components/BenchmarkChart";
 import TransactionForm from "@/components/TransactionForm";
 
 async function SummaryCards() {
@@ -34,6 +35,7 @@ async function Chart() {
   <div>
     <ValueChart series={perf.series} />
     <DrawdownChart series={perf.series} />
+    <BenchmarkChart series={perf.series} />
   </div>
 );
 }
