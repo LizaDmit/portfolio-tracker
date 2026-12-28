@@ -101,3 +101,29 @@ def cash_flow(conn, day, base):
         WHERE t.trade_date = %s
     """, (day, base, day, day)).fetchone()
     return float(row[0])
+
+
+def price_in_base(conn, symbol, day, base="EUR"):
+    row = conn.execute("""
+        SELECT p.close_i / COALESCE(fx.rate, 1) * COALESCE(b.rate, 1)
+        FROM instruments i
+        JOIN prices p ON p.instrument_id = i.id
+                     AND p.price_date = (SELECT MAX(price_date) FROM prices
+                                         WHERE instrument_id = i.id AND price_date <= %s)
+        LEFT JOIN fx_rates fx ON fx.base_currency = 'EUR'
+                             AND fx.quote_currency = i.currency
+                             AND fx.rate_date = (SELECT MAX(rate_date) FROM fx_rates
+                                                 WHERE base_currency = 'EUR'
+                                                   AND quote_currency = i.currency
+                                                   AND rate_date <= %s)
+        LEFT JOIN fx_rates b ON b.base_currency = 'EUR'
+                            AND b.quote_currency = %s
+                            AND b.rate_date = (SELECT MAX(rate_date) FROM fx_rates
+                                               WHERE base_currency = 'EUR'
+                                                 AND quote_currency = b.quote_currency
+                                                 AND rate_date <= %s)
+        WHERE i.symbol = %s
+    """, (day, day, base, day, symbol)).fetchone()
+    if row is None:
+        return None
+    return float(row[0])
