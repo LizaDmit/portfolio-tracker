@@ -92,3 +92,13 @@ def test_performance_benchmark(portfolio):
     assert series[0]["benchmark_growth"] == pytest.approx(1)
     assert series[1]["benchmark_growth"] == pytest.approx(1.02)
     assert series[2]["benchmark_growth"] == pytest.approx(1.02)
+
+def test_read_only_blocks_new_transactions(portfolio, monkeypatch):
+    monkeypatch.setenv("READ_ONLY", "true")
+    app.dependency_overrides[get_conn] = lambda: portfolio
+    response = client.post("/transactions", json={
+        "instrument_id": 1, "trade_date": "2026-12-09", "side": "BUY",
+        "quantity": 5, "price": 236, "fee": 0,
+    })
+    app.dependency_overrides.clear()
+    assert response.status_code == 403
