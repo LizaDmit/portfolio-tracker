@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import SummaryCard from "@/components/SummaryCard";
 import HoldingsTable from "@/components/HoldingsTable";
 import { getHoldings, getInstruments, getPerformance } from "@/lib/api";
@@ -7,8 +8,15 @@ import DrawdownChart from "@/components/DrawdownChart";
 import BenchmarkChart from "@/components/BenchmarkChart";
 import TransactionForm from "@/components/TransactionForm";
 
+const START = "2026-12-01";
+
+async function getToday() {
+  await connection();
+  return new Date().toISOString().slice(0, 10);
+}
+
 async function SummaryCards() {
-  const perf = await getPerformance("2026-12-01", "2026-12-11");
+  const perf = await getPerformance(START, await getToday());
   const lastDay = perf.series[perf.series.length - 1];
   return (
     <div className="grid grid-cols-3 gap-4">
@@ -20,7 +28,7 @@ async function SummaryCards() {
 }
 
 async function Holdings() {
-  const holdings = await getHoldings("2026-12-11");
+  const holdings = await getHoldings(await getToday());
   return <HoldingsTable holdings={holdings} />;
 }
 
@@ -30,7 +38,7 @@ async function Instruments() {
 }
 
 async function Chart() {
-  const perf = await getPerformance("2026-12-01", "2026-12-11");
+  const perf = await getPerformance(START, await getToday());
   return (
   <div>
     <ValueChart series={perf.series} />

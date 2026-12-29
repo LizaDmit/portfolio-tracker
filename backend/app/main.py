@@ -1,3 +1,4 @@
+import os
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from datetime import date
@@ -11,7 +12,7 @@ app = FastAPI(title="Portfolio Tracker API")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=os.environ.get("CORS_ORIGINS", "http://localhost:3000").split(","),
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
@@ -32,6 +33,8 @@ def get_holdings(day: date, base: str = "EUR", conn=Depends(get_conn)):
 
 @app.post("/transactions", status_code=201)
 def add_transaction(tx: TransactionIn, conn=Depends(get_conn)):
+    if os.environ.get("READ_ONLY") == "true":
+        raise HTTPException(status_code=403, detail="This demo is read-only")
     row = conn.execute(
         "INSERT INTO transactions (instrument_id, trade_date, side, quantity, price, fee) VALUES (%s, %s, %s, %s, %s, %s) RETURNING id",
         (tx.instrument_id, tx.trade_date, tx.side, tx.quantity, tx.price, tx.fee),
