@@ -51,6 +51,10 @@ def main(start, end):
     finish_run(run_id, status, total, "; ".join(errors) or None)
     log.info("\nrun %s finished: %s, %s rows", run_id, status, total)
 
+    if errors:
+        raise SystemExit(1)
+
 if __name__ == "__main__":
     args = parse_args()
     main(args.start, args.end)
+    
