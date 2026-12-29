@@ -45,3 +45,8 @@ def test_price_in_base(portfolio):
     day = date(2026, 12, 8)
     assert price_in_base(portfolio, "AAPL", day, "EUR") == pytest.approx(223.27, abs=0.01)
     assert price_in_base(portfolio, "AAPL", day, "HKD") == pytest.approx(1836.20, abs=0.01)
+
+def test_holdings_carries_forward(portfolio):
+    rows = holdings(portfolio, date(2026, 12, 9), "EUR")
+    assert len(rows) == 2
+    assert rows[0]["value"] == pytest.approx(2232.73, abs=0.01)
