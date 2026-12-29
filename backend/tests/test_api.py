@@ -10,7 +10,7 @@ def test_health():
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
 
-def test_summary_bad_date():
+def test_summary_bad_date(db):
     response = client.get("/summary?day=banana")
     assert response.status_code == 422
 

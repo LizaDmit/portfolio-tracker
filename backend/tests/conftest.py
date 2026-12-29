@@ -17,10 +17,12 @@ def portfolio(db):
     db.execute("""INSERT INTO fx_rates (rate_date, base_currency, quote_currency, rate) VALUES
         ('2026-12-08', 'EUR', 'USD', 1.057),
         ('2026-12-08', 'EUR', 'HKD', 8.224)""")
+    db.commit()
     return db
 
 @pytest.fixture
-def db():
+def db(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", os.environ["TEST_DATABASE_URL"])
     conn = psycopg.connect(os.environ["TEST_DATABASE_URL"])
     conn.execute(
         "TRUNCATE quality_issues, prices, fx_rates, transactions, "
