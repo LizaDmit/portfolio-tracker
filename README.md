@@ -11,6 +11,24 @@ A web app that monitors an investment portfolio, accounting for both stock price
 - **Calculations:** portfolio value in EUR, USD or HKD, return, volatility and biggest drop from a peak. Buying or selling shares doesn't count as a gain or loss.
 - **Dashboard:** shows the portfolio in EUR, compares it with SPY (an S&P 500 fund), and lists the current holdings and any data problems found.
 
+## How it works
+
+```mermaid
+flowchart LR
+  yahoo[Yahoo Finance: prices]
+  ecb[Frankfurter: exchange rates]
+  pipeline[Python pipeline, runs daily on GitHub Actions]
+  db[(PostgreSQL on Neon)]
+  api[FastAPI on Vercel]
+  web[Next.js dashboard on Vercel]
+
+  yahoo --> pipeline
+  ecb --> pipeline
+  pipeline --> db
+  db --> api
+  api --> web
+```
+
 ## Run locally
 
 Requirements: Docker Desktop and [uv](https://docs.astral.sh/uv/).
