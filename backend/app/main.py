@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException, Depends
+from fastapi.middleware.cors import CORSMiddleware
 from datetime import date
-from analytics.valuation import portfolio_value, holdings, value_series, cash_flow
+from analytics.valuation import portfolio_value, holdings, value_series, cash_flow, price_in_base
 from app.db import get_conn
 from analytics.returns import daily_returns, total_return, growth_index, time_weighted_return
 from analytics.risk import max_drawdown, annual_volatility, drawdown_series
@@ -8,6 +9,12 @@ from app.schemas import TransactionIn
 
 app = FastAPI(title="Portfolio Tracker API")
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
 @app.get("/health")
 def health():
     return {"status": "ok"}
@@ -45,6 +52,19 @@ def performance(start: date, end: date, base: str = "EUR", conn=Depends(get_conn
     drawdowns = drawdown_series(index)
     for row, drawdown in zip(series, drawdowns):
         row["drawdown"] = drawdown
+    
+    benchmark_prices = []
+    for row in series:
+        benchmark_prices.append(price_in_base(conn, "SPY", row["day"], base))
+    first = benchmark_prices[0]
+
+    for row, growth, price in zip(series, index, benchmark_prices):
+        row["portfolio_growth"] = growth
+        if first is None or price is None:
+            row["benchmark_growth"] = None
+        else:
+            row["benchmark_growth"] = price/first
+
     return {
         "series": series,
         "total_return": time_weighted_return(values, flows),
@@ -63,4 +83,15 @@ def data_health(conn=Depends(get_conn)):
     result = []
     for symbol, issue_date, check_name, details in rows:
         result.append({"symbol": symbol, "issue_date": issue_date, "check_name": check_name, "details": details})
+    return result
+
+@app.get("/instruments")
+def instruments(conn=Depends(get_conn)):
+    rows = conn.execute("""
+        SELECT i.id, i.symbol
+        FROM instruments i
+        ORDER BY i.symbol""").fetchall()
+    result = []
+    for id, symbol in rows:
+        result.append({"id": id, "symbol": symbol})
     return result

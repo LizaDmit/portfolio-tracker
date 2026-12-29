@@ -1,9 +1,11 @@
 import { Suspense } from "react";
 import SummaryCard from "@/components/SummaryCard";
 import HoldingsTable from "@/components/HoldingsTable";
-import { getHoldings, getPerformance } from "@/lib/api";
+import { getHoldings, getInstruments, getPerformance } from "@/lib/api";
 import ValueChart from "@/components/ValueChart";
 import DrawdownChart from "@/components/DrawdownChart";
+import BenchmarkChart from "@/components/BenchmarkChart";
+import TransactionForm from "@/components/TransactionForm";
 
 async function SummaryCards() {
   const perf = await getPerformance("2026-12-01", "2026-12-11");
@@ -22,12 +24,18 @@ async function Holdings() {
   return <HoldingsTable holdings={holdings} />;
 }
 
+async function Instruments() {
+  const instruments = await getInstruments();
+  return <TransactionForm instruments={instruments} />;
+}
+
 async function Chart() {
   const perf = await getPerformance("2026-12-01", "2026-12-11");
   return (
   <div>
     <ValueChart series={perf.series} />
     <DrawdownChart series={perf.series} />
+    <BenchmarkChart series={perf.series} />
   </div>
 );
 }
@@ -45,6 +53,9 @@ export default function Home() {
       <Suspense fallback={<p>Loading holdings...</p>}>
         <Holdings />
       </Suspense>
+    <Suspense fallback={<p>Loading form...</p>}>
+        <Instruments />
+    </Suspense>
     </main>
   );
 }

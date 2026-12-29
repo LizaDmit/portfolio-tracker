@@ -71,3 +71,10 @@ def test_performance_ignores_cash_flows_hkd(portfolio):
     app.dependency_overrides.clear()
     assert response.status_code == 200
     assert response.json()["total_return"] == pytest.approx(0, abs=0.0001)
+
+def test_instruments(portfolio):
+    app.dependency_overrides[get_conn] = lambda: portfolio
+    response = client.get("/instruments")
+    app.dependency_overrides.clear()
+    assert response.status_code == 200
+    assert response.json() == [ {"id": 1, "symbol": "AAPL"}, {"id": 2, "symbol": "SAP.DE"},]

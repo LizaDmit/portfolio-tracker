@@ -1,6 +1,6 @@
 from datetime import date
 import pytest
-from analytics.valuation import portfolio_value, holdings, cash_flow
+from analytics.valuation import portfolio_value, holdings, cash_flow, price_in_base
 
 
 def test_portfolio_value_eur(portfolio):
@@ -40,3 +40,8 @@ def test_cash_flow_buy_and_sell(portfolio):
 
 def test_carries_forward_missing_fx(portfolio):
     assert portfolio_value(portfolio, date(2026, 12, 9), "EUR") == pytest.approx(3914.33, abs=0.01)
+
+def test_price_in_base(portfolio):
+    day = date(2026, 12, 8)
+    assert price_in_base(portfolio, "AAPL", day, "EUR") == pytest.approx(223.27, abs=0.01)
+    assert price_in_base(portfolio, "AAPL", day, "HKD") == pytest.approx(1836.20, abs=0.01)
