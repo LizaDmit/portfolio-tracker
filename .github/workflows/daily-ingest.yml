@@ -1,0 +1,29 @@
+name: Daily ingest
+
+on:
+  schedule:
+    - cron: "30 0 * * 2-6"
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "First day to load (YYYY-MM-DD). Empty = the last 7 days."
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+      START: ${{ inputs.start }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Run the pipeline
+        working-directory: backend
+        run: |
+          START="${START:-$(date -u -d '7 days ago' +%F)}"
+          uv run --locked python -m pipeline.run --start "$START"
