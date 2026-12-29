@@ -1,8 +1,15 @@
 # Portfolio Tracker
 
-A web app that tracks a multi-currency investment portfolio (demo data only), with a daily price and FX data pipeline, data-quality checks, tested analytics, a FastAPI backend and a Next.js dashboard.
+A web app that monitors an investment portfolio, accounting for both stock price movements and exchange rate changes.
 
-**Status:** Day 1, setup (Postgres in Docker, Python project skeleton, first test).
+**[Open the live app](https://portfolio-tracker-frontend-seven.vercel.app)** (sample trades, read-only)
+
+## What it does
+
+- **Daily data:** downloads stock prices and exchange rates after each trading day and saves them in PostgreSQL. Running it twice doesn't create duplicates.
+- **Data checks:** looks for missing days, prices that didn't change since the day before, and jumps of more than 25% in a day.
+- **Calculations:** portfolio value in EUR, USD or HKD, return, volatility and biggest drop from a peak. Buying or selling shares doesn't count as a gain or loss.
+- **Dashboard:** shows the portfolio in EUR, compares it with SPY (an S&P 500 fund), and lists the current holdings and any data problems found.
 
 ## Run locally
 
