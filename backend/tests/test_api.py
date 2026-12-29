@@ -10,7 +10,7 @@ def test_health():
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
 
-def test_summary_bad_date():
+def test_summary_bad_date(db):
     response = client.get("/summary?day=banana")
     assert response.status_code == 422
 
@@ -78,3 +78,17 @@ def test_instruments(portfolio):
     app.dependency_overrides.clear()
     assert response.status_code == 200
     assert response.json() == [ {"id": 1, "symbol": "AAPL"}, {"id": 2, "symbol": "SAP.DE"},]
+
+def test_performance_benchmark(portfolio):
+    portfolio.execute("""INSERT INTO instruments (symbol, name_i, currency, asset_type)
+        VALUES ('SPY', 'S&P 500 ETF', 'USD', 'etf')""")
+    portfolio.execute("""INSERT INTO prices (instrument_id, price_date, close_i, source) VALUES
+        (3, '2026-12-08', 500, 'test'),
+        (3, '2026-12-09', 510, 'test')""")
+    app.dependency_overrides[get_conn] = lambda: portfolio
+    response = client.get("/performance?start=2026-12-08&end=2026-12-10")
+    app.dependency_overrides.clear()
+    series = response.json()["series"]
+    assert series[0]["benchmark_growth"] == pytest.approx(1)
+    assert series[1]["benchmark_growth"] == pytest.approx(1.02)
+    assert series[2]["benchmark_growth"] == pytest.approx(1.02)
