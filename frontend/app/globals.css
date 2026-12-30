@@ -27,6 +27,18 @@ body {
   color-scheme: dark;
 }
 
+/* The city behind the page. On wide screens it grows, so the water isn't cut off.
+   The mask makes the water fade slowly into the page background. */
+.skyline {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -10;
+  height: max(1000px, 56.25vw);
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, black 74%, rgb(0 0 0 / 0.75) 82%, rgb(0 0 0 / 0.3) 91%, rgb(0 0 0 / 0.08) 96%, transparent);
+}
+
 /* Frosted glass card */
 .glass {
   border: 1px solid rgb(165 240 236 / 0.2);
