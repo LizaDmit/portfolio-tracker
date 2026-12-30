@@ -84,7 +84,7 @@ function Mast({ x, base, top, width, color = "#d9fbff" }: { x: number; base: num
 
 export default function Skyline() {
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[1000px] overflow-hidden">
+    <div aria-hidden="true" className="skyline">
       <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMin slice" className="h-full w-full">
         <defs>
           <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
@@ -241,7 +241,8 @@ export default function Skyline() {
             ))}
             <path d="M410 588 L390 640 M410 588 L430 640" strokeWidth="3" />
           </g>
-          <rect x="0" y="636" width="1600" height="4" fill="#ffd79a" opacity="0.55" />
+          {/* The sand: a solid colour, so the windows behind it don't show through */}
+          <rect x="0" y="636" width="1600" height="4" fill="#80786a" />
         </g>
 
         {/* The harbour: the same city upside down, blurred by waves */}
