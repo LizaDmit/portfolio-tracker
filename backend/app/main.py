@@ -2,7 +2,7 @@ import os
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from datetime import date
-from analytics.valuation import portfolio_value, holdings, value_series, cash_flow, price_in_base
+from analytics.valuation import portfolio_value, holdings, value_series, cash_flows, prices_in_base
 from app.db import get_conn
 from analytics.returns import daily_returns, total_return, growth_index, time_weighted_return
 from analytics.risk import max_drawdown, annual_volatility, drawdown_series
@@ -50,15 +50,15 @@ def performance(start: date, end: date, base: str = "EUR", conn=Depends(get_conn
     if len(series) < 3:
         raise HTTPException(status_code=404, detail="Not enough data in this range")
     values = [row["value"] for row in series]
-    flows = [cash_flow(conn, row["day"], base) for row in series]
+    flows_by_day = cash_flows(conn, start, end, base)
+    flows = [flows_by_day.get(row["day"], 0) for row in series]
     index = growth_index(values, flows)
     drawdowns = drawdown_series(index)
     for row, drawdown in zip(series, drawdowns):
         row["drawdown"] = drawdown
     
-    benchmark_prices = []
-    for row in series:
-        benchmark_prices.append(price_in_base(conn, "SPY", row["day"], base))
+    spy_by_day = prices_in_base(conn, "SPY", start, end, base)
+    benchmark_prices = [spy_by_day.get(row["day"]) for row in series]
     first = benchmark_prices[0]
 
     for row, growth, price in zip(series, index, benchmark_prices):

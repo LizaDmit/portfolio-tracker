@@ -1,6 +1,6 @@
 from datetime import date
 import pytest
-from analytics.valuation import portfolio_value, holdings, cash_flow, price_in_base, value_series
+from analytics.valuation import portfolio_value, holdings, cash_flow, price_in_base, value_series, cash_flows, prices_in_base
 
 
 def test_portfolio_value_eur(portfolio):
@@ -56,3 +56,15 @@ def test_value_series_matches_single_days(portfolio):
     assert len(series) == 5
     for row in series:
         assert row["value"] == pytest.approx(portfolio_value(portfolio, row["day"], "HKD"))
+
+def test_cash_flows_matches_single_days(portfolio):
+    flows = cash_flows(portfolio, date(2026, 12, 1), date(2026, 12, 8), "HKD")
+    assert list(flows) == [date(2026, 12, 1)]
+    assert flows[date(2026, 12, 1)] == pytest.approx(cash_flow(portfolio, date(2026, 12, 1), "HKD"))
+
+
+def test_prices_in_base_matches_single_days(portfolio):
+    prices = prices_in_base(portfolio, "AAPL", date(2026, 12, 7), date(2026, 12, 9), "HKD")
+    assert list(prices) == [date(2026, 12, 8), date(2026, 12, 9)]
+    for day in prices:
+        assert prices[day] == pytest.approx(price_in_base(portfolio, "AAPL", day, "HKD"))

@@ -163,3 +163,63 @@ def price_in_base(conn, symbol, day, base="EUR"):
     if row is None:
         return None
     return float(row[0])
+
+
+
+def cash_flows(conn, start, end, base="EUR"):
+    rows = conn.execute("""
+        SELECT t.trade_date,
+               SUM(CASE WHEN t.side = 'BUY' THEN t.quantity * t.price + t.fee ELSE -(t.quantity * t.price - t.fee) END
+                   / COALESCE(fx.rate, 1) * COALESCE(b.rate, 1))
+        FROM transactions t
+        JOIN instruments i ON i.id = t.instrument_id
+        LEFT JOIN fx_rates fx ON fx.base_currency = 'EUR'
+                             AND fx.quote_currency = i.currency
+                             AND fx.rate_date = (SELECT MAX(rate_date) FROM fx_rates
+                                                 WHERE base_currency = 'EUR'
+                                                   AND quote_currency = i.currency
+                                                   AND rate_date <= t.trade_date)
+        LEFT JOIN fx_rates b ON b.base_currency = 'EUR'
+                            AND b.quote_currency = %s
+                            AND b.rate_date = (SELECT MAX(rate_date) FROM fx_rates
+                                               WHERE base_currency = 'EUR'
+                                                 AND quote_currency = b.quote_currency
+                                                 AND rate_date <= t.trade_date)
+        WHERE t.trade_date BETWEEN %s AND %s
+        GROUP BY t.trade_date
+    """, (base, start, end)).fetchall()
+    result = {}
+    for day, amount in rows:
+        result[day] = float(amount)
+    return result
+
+
+def prices_in_base(conn, symbol, start, end, base="EUR"):
+    rows = conn.execute("""
+        WITH days AS (
+            SELECT d::date AS day
+            FROM generate_series(%s::date, %s::date, interval '1 day') AS d
+        )
+        SELECT days.day, p.close_i / COALESCE(fx.rate, 1) * COALESCE(b.rate, 1)
+        FROM days
+        JOIN instruments i ON i.symbol = %s
+        JOIN prices p ON p.instrument_id = i.id
+                     AND p.price_date = (SELECT MAX(price_date) FROM prices
+                                         WHERE instrument_id = i.id AND price_date <= days.day)
+        LEFT JOIN fx_rates fx ON fx.base_currency = 'EUR'
+                             AND fx.quote_currency = i.currency
+                             AND fx.rate_date = (SELECT MAX(rate_date) FROM fx_rates
+                                                 WHERE base_currency = 'EUR'
+                                                   AND quote_currency = i.currency
+                                                   AND rate_date <= days.day)
+        LEFT JOIN fx_rates b ON b.base_currency = 'EUR'
+                            AND b.quote_currency = %s
+                            AND b.rate_date = (SELECT MAX(rate_date) FROM fx_rates
+                                               WHERE base_currency = 'EUR'
+                                                 AND quote_currency = b.quote_currency
+                                                 AND rate_date <= days.day)
+    """, (start, end, symbol, base)).fetchall()
+    result = {}
+    for day, price in rows:
+        result[day] = float(price)
+    return result
