@@ -113,8 +113,8 @@ export default function Skyline() {
             <stop offset="1" stopColor="#5fc0c8" stopOpacity="0.35" />
           </linearGradient>
           <linearGradient id="near" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#0a2344" />
-            <stop offset="1" stopColor="#0d2d50" />
+            <stop offset="0" stopColor="#0e2b4f" />
+            <stop offset="1" stopColor="#11365c" />
           </linearGradient>
           <linearGradient id="tower" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0" stopColor="#17426b" />
@@ -230,7 +230,7 @@ export default function Skyline() {
           <path d="M1078 331 H1108 M1084 320 H1102 M1088.5 309 H1097.5" stroke="#5a3d18" strokeWidth="0.8" opacity="0.45" />
           </g>
 
-          <Row buildings={nearRow} fill="url(#near)" windows="front" />
+          <Row buildings={nearRow} fill="url(#near)" windows="front" light={0.8} />
 
           {/* Observation wheel on the waterfront */}
           <g stroke="#a5f0ec" fill="none" transform="translate(66 160) scale(0.75)">
