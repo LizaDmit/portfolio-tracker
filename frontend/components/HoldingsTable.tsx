@@ -10,13 +10,13 @@ export default function HoldingsTable({ holdings, base }: { holdings: Holding[];
     <section className="glass overflow-x-auto p-5 sm:p-6">
       <h2 className="mb-4 text-lg font-semibold">Holdings</h2>
       <table className="w-full text-left tabular-nums">
-        <thead className="text-sm text-muted">
-          <tr>
-            <th className="pb-3 font-normal">Symbol</th>
-            <th className="pb-3 text-right font-normal">Shares</th>
-            <th className="hidden pb-3 text-right font-normal sm:table-cell">Price (local currency)</th>
-            <th className="pb-3 text-right font-normal">Value ({base})</th>
-            <th className="hidden pb-3 pl-12 font-normal sm:table-cell">Share of portfolio</th>
+        <thead className="text-mint">
+          <tr className="border-b border-mint/40">
+            <th className="pb-3 font-semibold">Symbol</th>
+            <th className="pb-3 text-right font-semibold">Shares</th>
+            <th className="hidden pb-3 text-right font-semibold sm:table-cell">Price (local currency)</th>
+            <th className="pb-3 text-right font-semibold">Value ({base})</th>
+            <th className="hidden pb-3 pl-12 font-semibold sm:table-cell">Share of portfolio</th>
           </tr>
         </thead>
         <tbody>

@@ -14,12 +14,12 @@ export default function HealthTable({ issues }: { issues: HealthIssue[] }) {
   return (
     <section className="glass overflow-x-auto p-5 sm:p-6">
       <table className="w-full text-left tabular-nums">
-        <thead className="text-sm text-muted">
-          <tr>
-            <th className="pr-6 pb-3 font-normal">Date</th>
-            <th className="pr-6 pb-3 font-normal">Symbol</th>
-            <th className="pr-6 pb-3 font-normal">Check</th>
-            <th className="pb-3 font-normal">Details</th>
+        <thead className="text-mint">
+          <tr className="border-b border-mint/40">
+            <th className="pr-6 pb-3 font-semibold">Date</th>
+            <th className="pr-6 pb-3 font-semibold">Symbol</th>
+            <th className="pr-6 pb-3 font-semibold">Check</th>
+            <th className="pb-3 font-semibold">Details</th>
           </tr>
         </thead>
         <tbody>
