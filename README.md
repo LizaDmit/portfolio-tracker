@@ -11,6 +11,14 @@ A web app that monitors an investment portfolio, accounting for both stock price
 - **Calculations:** portfolio value in EUR, USD or HKD, return, volatility and biggest drop from a peak. Buying or selling shares doesn't count as a gain or loss.
 - **Dashboard:** shows the portfolio in EUR, USD or HKD, compares it with SPY (an S&P 500 fund), and lists the current holdings and any data problems found.
 
+## Screenshots
+
+![Dashboard with portfolio value, return and a currency switch](docs/dashboard.png)
+
+![Comparison with the S&P 500, drop from the peak and holdings](docs/holdings.png)
+
+![Data health page with a list of missing prices](docs/data-health.png)
+
 ## How it works
 
 ```mermaid
