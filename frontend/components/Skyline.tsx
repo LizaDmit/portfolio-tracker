@@ -130,12 +130,12 @@ export default function Skyline() {
             <stop offset="1" stopColor="#5fb4d6" stopOpacity="0.15" />
           </linearGradient>
           <linearGradient id="goldLight" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#a87c48" />
-            <stop offset="1" stopColor="#c9a26a" />
+            <stop offset="0" stopColor="#6b6660" />
+            <stop offset="1" stopColor="#94866e" />
           </linearGradient>
           <linearGradient id="goldDark" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#7d5830" />
-            <stop offset="1" stopColor="#a07a48" />
+            <stop offset="0" stopColor="#474c56" />
+            <stop offset="1" stopColor="#6b665f" />
           </linearGradient>
           <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#0e3a5c" stopOpacity="0.15" />
@@ -222,12 +222,12 @@ export default function Skyline() {
 
           {/* Central Plaza: a lit gold roof with two sides, and a mast */}
           <g transform="translate(-421 217.6) scale(0.66)">
-          <Mast x={1093} base={300} top={228} width={4.4} color="#d9c3a0" />
+          <Mast x={1093} base={300} top={228} width={4.4} color="#b3b6b4" />
           <Tower d="M1060 640 V366 Q1060 358 1067 356 V350 H1119 V356 Q1126 358 1126 366 V640 Z" />
-          <path d="M1067 350 L1071 341 H1115 L1119 350 Z" fill="#cfae7c" opacity="0.85" />
+          <path d="M1067 350 L1071 341 H1115 L1119 350 Z" fill="#9c907b" opacity="0.8" />
           <path d="M1072 341 Q1087 318 1093 294 V341 Z" fill="url(#goldLight)" />
           <path d="M1093 294 Q1099 318 1114 341 H1093 Z" fill="url(#goldDark)" />
-          <path d="M1078 331 H1108 M1084 320 H1102 M1088.5 309 H1097.5" stroke="#5a3d18" strokeWidth="0.8" opacity="0.45" />
+          <path d="M1078 331 H1108 M1084 320 H1102 M1088.5 309 H1097.5" stroke="#22304a" strokeWidth="0.8" opacity="0.45" />
           </g>
 
           <Row buildings={nearRow} fill="url(#near)" windows="front" light={0.8} />
