@@ -19,7 +19,7 @@ export default function DrawdownChart({ series }: { series: { day: string; drawd
           </defs>
           <CartesianGrid {...grid} />
           <XAxis dataKey="day" tickFormatter={formatDay} minTickGap={36} {...axis} />
-          <YAxis width={48} tickFormatter={(v) => `${(v * 100).toFixed(0)}%`} {...axis} />
+          <YAxis width={48} tickFormatter={(v) => `${(v * 100).toFixed(1)}%`} {...axis} />
           <Tooltip labelFormatter={(day) => formatDay(String(day))} formatter={(v) => `${(Number(v) * 100).toFixed(1)}%`} {...tooltipStyle} />
           <Area dataKey="drawdown" name="Drop" type="monotone" stroke="#ff9d8a" strokeWidth={2.5} fill="url(#dropFill)" />
         </AreaChart>

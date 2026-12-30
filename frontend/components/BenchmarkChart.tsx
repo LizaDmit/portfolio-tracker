@@ -21,7 +21,7 @@ export default function BenchmarkChart({ series }: { series: Point[] }) {
         <LineChart data={series}>
           <CartesianGrid {...grid} />
           <XAxis dataKey="day" tickFormatter={formatDay} minTickGap={36} {...axis} />
-          <YAxis width={48} domain={["auto", "auto"]} tickFormatter={(v) => `${((v - 1) * 100).toFixed(0)}%`} {...axis} />
+          <YAxis width={48} domain={["auto", "auto"]} tickFormatter={(v) => `${((v - 1) * 100).toFixed(1)}%`} {...axis} />
           <Tooltip labelFormatter={(day) => formatDay(String(day))} formatter={(v) => formatPercent(Number(v) - 1)} {...tooltipStyle} />
           <Line dataKey="benchmark_growth" name="S&P 500" type="monotone" stroke="#ffd08a" strokeWidth={2} dot={false} />
           <Line dataKey="portfolio_growth" name="Portfolio" type="monotone" stroke="#a5f0ec" strokeWidth={2.5} dot={false} />
