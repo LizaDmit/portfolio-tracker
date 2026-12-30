@@ -1,26 +1,46 @@
 import { type Holding } from "@/lib/api";
+import { formatMoney } from "@/lib/format";
 
-export default function HoldingsTable({ holdings }: { holdings: Holding[] }) {
+export default function HoldingsTable({ holdings, base }: { holdings: Holding[]; base: string }) {
+  let total = 0;
+  for (const holding of holdings) {
+    total += holding.value;
+  }
   return (
-    <table className="mt-8 w-full text-left">
-      <thead>
-        <tr className="border-b">
-          <th>Symbol</th>
-          <th>Quantity</th>
-          <th>Price (local currency)</th>
-          <th>Value (EUR)</th>
-        </tr>
-      </thead>
-      <tbody>
-        {holdings.map((holding) => (
-            <tr key={holding.symbol} className="border-b">
-                <td>{holding.symbol}</td>
-                <td>{holding.quantity}</td>
-                <td>{holding.close.toFixed(2)}</td>
-                <td>{holding.value.toFixed(2)}</td>
-            </tr>
-        ))}
-      </tbody>
-    </table>
+    <section className="glass overflow-x-auto p-5 sm:p-6">
+      <h2 className="mb-4 text-lg font-semibold">Holdings</h2>
+      <table className="w-full text-left tabular-nums">
+        <thead className="text-sm text-muted">
+          <tr>
+            <th className="pb-3 font-normal">Symbol</th>
+            <th className="pb-3 text-right font-normal">Shares</th>
+            <th className="hidden pb-3 text-right font-normal sm:table-cell">Price (local currency)</th>
+            <th className="pb-3 text-right font-normal">Value ({base})</th>
+            <th className="hidden pb-3 pl-12 font-normal sm:table-cell">Share of portfolio</th>
+          </tr>
+        </thead>
+        <tbody>
+          {holdings.map((holding) => {
+            const share = total > 0 ? (holding.value / total) * 100 : 0;
+            return (
+              <tr key={holding.symbol} className="border-t border-mint/10">
+                <td className="py-3 font-semibold">{holding.symbol}</td>
+                <td className="py-3 text-right">{holding.quantity}</td>
+                <td className="hidden py-3 text-right sm:table-cell">{holding.close.toFixed(2)}</td>
+                <td className="py-3 text-right">{formatMoney(holding.value, base)}</td>
+                <td className="hidden w-1/3 py-3 pl-12 sm:table-cell">
+                  <div className="flex items-center gap-3">
+                    <div className="h-2 flex-1 rounded-full bg-mint/10">
+                      <div className="h-2 rounded-full bg-mint" style={{ width: `${share}%` }} />
+                    </div>
+                    <span className="w-10 text-right text-sm">{share.toFixed(0)}%</span>
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </section>
   );
 }

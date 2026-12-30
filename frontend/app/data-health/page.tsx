@@ -9,9 +9,10 @@ async function Issues() {
 
 export default function DataHealthPage() {
   return (
-    <main className="p-8">
-      <h1 className="mb-4 text-3xl font-bold">Data health</h1>
-      <Suspense fallback={<p>Loading issues...</p>}>
+    <main className="mx-auto max-w-6xl px-5 pt-10 pb-16 sm:px-8">
+      <h1 className="text-4xl font-semibold tracking-tight">Data health</h1>
+      <p className="mt-3 mb-8 text-muted">Problems found by the daily checks on prices.</p>
+      <Suspense fallback={<p className="glass p-7">Loading issues...</p>}>
         <Issues />
       </Suspense>
     </main>
