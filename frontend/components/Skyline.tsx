@@ -25,7 +25,8 @@ function makeRow(seed: number, minHeight: number, maxHeight: number, minWidth: n
   return row;
 }
 
-function makeWindows(seed: number, share: number) {
+// removeEvery = 4 switches off every 4th light, so 75% stay on
+function makeWindows(seed: number, share: number, removeEvery: number) {
   const random = makeRandom(seed);
   const lights: { x: number; y: number; color: string; opacity: number }[] = [];
   for (let y = 2; y < 100; y += 5) {
@@ -36,20 +37,27 @@ function makeWindows(seed: number, share: number) {
       }
     }
   }
-  return lights;
+  return lights.filter((light, i) => (i + 1) % removeEvery !== 0);
 }
 
 const farRow = makeRow(11, 110, 215, 14, 34);
 const middleRow = makeRow(77, 70, 165, 18, 42);
 const nearRow = makeRow(42, 25, 100, 26, 62);
-const windowSets = [makeWindows(7, 0.34), makeWindows(23, 0.5), makeWindows(99, 0.22)];
+// Each layer has three window patterns, so the buildings don't all look the same
+const windowSets = {
+  front: [makeWindows(7, 0.34, 4), makeWindows(23, 0.5, 4), makeWindows(99, 0.22, 4)], // 75% of the lights
+  middle: [makeWindows(7, 0.34, 10), makeWindows(23, 0.5, 10), makeWindows(99, 0.22, 10)], // 90% of the lights
+};
 const spokes = [0, 30, 60, 90, 120, 150];
 
-function Row({ buildings, fill, light }: { buildings: Building[]; fill: string; light: number }) {
+// Without "windows" the buildings stay dark
+function Row({ buildings, fill, windows, light = 1 }: { buildings: Building[]; fill: string; windows?: "front" | "middle"; light?: number }) {
   return buildings.map((b) => (
     <g key={b.x}>
       <rect x={b.x} y={WATER - b.height} width={b.width} height={b.height} fill={fill} />
-      <rect x={b.x} y={WATER - b.height} width={b.width} height={b.height} fill={`url(#windows${b.windows})`} opacity={light} />
+      {windows && (
+        <rect x={b.x} y={WATER - b.height} width={b.width} height={b.height} fill={`url(#${windows}${b.windows})`} opacity={light} />
+      )}
     </g>
   ));
 }
@@ -58,7 +66,7 @@ function Tower({ d, windows = 1 }: { d: string; windows?: number }) {
   return (
     <>
       <path d={d} fill="url(#tower)" stroke="#8fd8ea" strokeOpacity="0.35" />
-      <path d={d} fill={`url(#windows${windows})`} />
+      <path d={d} fill={`url(#front${windows})`} />
     </>
   );
 }
@@ -122,12 +130,12 @@ export default function Skyline() {
             <stop offset="1" stopColor="#5fb4d6" stopOpacity="0.15" />
           </linearGradient>
           <linearGradient id="goldLight" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#d99f55" />
-            <stop offset="1" stopColor="#ffe0a6" />
+            <stop offset="0" stopColor="#a87c48" />
+            <stop offset="1" stopColor="#c9a26a" />
           </linearGradient>
           <linearGradient id="goldDark" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#a87236" />
-            <stop offset="1" stopColor="#dca864" />
+            <stop offset="0" stopColor="#7d5830" />
+            <stop offset="1" stopColor="#a07a48" />
           </linearGradient>
           <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#0e3a5c" stopOpacity="0.15" />
@@ -138,13 +146,15 @@ export default function Skyline() {
             <feDisplacementMap in="SourceGraphic" scale="22" xChannelSelector="R" yChannelSelector="G" />
             <feGaussianBlur stdDeviation="0.9 5" />
           </filter>
-          {windowSets.map((lights, i) => (
-            <pattern key={i} id={`windows${i}`} width="56" height="100" patternUnits="userSpaceOnUse">
-              {lights.map((light) => (
-                <rect key={`${light.x}-${light.y}`} x={light.x} y={light.y} width="1.6" height="2.3" fill={light.color} opacity={light.opacity} />
-              ))}
-            </pattern>
-          ))}
+          {Object.entries(windowSets).map(([layer, sets]) =>
+            sets.map((lights, i) => (
+              <pattern key={`${layer}${i}`} id={`${layer}${i}`} width="56" height="100" patternUnits="userSpaceOnUse">
+                {lights.map((light) => (
+                  <rect key={`${light.x}-${light.y}`} x={light.x} y={light.y} width="1.6" height="2.3" fill={light.color} opacity={light.opacity} />
+                ))}
+              </pattern>
+            )),
+          )}
         </defs>
 
         <rect width="1600" height="900" fill="url(#sky)" />
@@ -158,9 +168,9 @@ export default function Skyline() {
             fill="#0c2b50"
           />
 
-          <Row buildings={farRow} fill="url(#far)" light={0.4} />
+          <Row buildings={farRow} fill="url(#far)" />
           <rect y="400" width="1600" height="240" fill="url(#haze)" />
-          <Row buildings={middleRow} fill="url(#middle)" light={0.7} />
+          <Row buildings={middleRow} fill="url(#middle)" windows="middle" light={0.7} />
 
           <g transform="translate(142 217.6) scale(0.66)">
 
@@ -212,15 +222,15 @@ export default function Skyline() {
 
           {/* Central Plaza: a lit gold roof with two sides, and a mast */}
           <g transform="translate(-421 217.6) scale(0.66)">
-          <Mast x={1093} base={300} top={228} width={4.4} color="#ffe7c2" />
+          <Mast x={1093} base={300} top={228} width={4.4} color="#d9c3a0" />
           <Tower d="M1060 640 V366 Q1060 358 1067 356 V350 H1119 V356 Q1126 358 1126 366 V640 Z" />
-          <path d="M1067 350 L1071 341 H1115 L1119 350 Z" fill="#ffe2b0" opacity="0.9" />
+          <path d="M1067 350 L1071 341 H1115 L1119 350 Z" fill="#cfae7c" opacity="0.85" />
           <path d="M1072 341 Q1087 318 1093 294 V341 Z" fill="url(#goldLight)" />
           <path d="M1093 294 Q1099 318 1114 341 H1093 Z" fill="url(#goldDark)" />
           <path d="M1078 331 H1108 M1084 320 H1102 M1088.5 309 H1097.5" stroke="#5a3d18" strokeWidth="0.8" opacity="0.45" />
           </g>
 
-          <Row buildings={nearRow} fill="url(#near)" light={1} />
+          <Row buildings={nearRow} fill="url(#near)" windows="front" />
 
           {/* Observation wheel on the waterfront */}
           <g stroke="#a5f0ec" fill="none" transform="translate(66 160) scale(0.75)">
