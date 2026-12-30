@@ -56,6 +56,37 @@ LEFT JOIN fx_rates b ON b.base_currency = 'EUR'
 ORDER BY i.symbol
 """
 
+SERIES_QUERY = """
+WITH days AS (
+    SELECT d::date AS day
+    FROM generate_series(%s::date, %s::date, interval '1 day') AS d
+    WHERE EXTRACT(ISODOW FROM d) < 6
+)
+SELECT days.day,
+       SUM(CASE WHEN t.side = 'BUY' THEN t.quantity ELSE -(t.quantity) END
+           * p.close_i / COALESCE(fx.rate, 1) * COALESCE(b.rate, 1))
+FROM days
+JOIN transactions t ON t.trade_date <= days.day
+JOIN instruments i ON i.id = t.instrument_id
+JOIN prices p ON p.instrument_id = i.id
+             AND p.price_date = (SELECT MAX(price_date) FROM prices
+                                 WHERE instrument_id = i.id AND price_date <= days.day)
+LEFT JOIN fx_rates fx ON fx.base_currency = 'EUR'
+                     AND fx.quote_currency = i.currency
+                     AND fx.rate_date = (SELECT MAX(rate_date) FROM fx_rates
+                                         WHERE base_currency = 'EUR'
+                                           AND quote_currency = i.currency
+                                           AND rate_date <= days.day)
+LEFT JOIN fx_rates b ON b.base_currency = 'EUR'
+                    AND b.quote_currency = %s
+                    AND b.rate_date = (SELECT MAX(rate_date) FROM fx_rates
+                                       WHERE base_currency = 'EUR'
+                                         AND quote_currency = b.quote_currency
+                                         AND rate_date <= days.day)
+GROUP BY days.day
+ORDER BY days.day
+"""
+
 def portfolio_value(conn, day, base="EUR"):
     row = conn.execute(QUERY, (day, day, day, base, day)).fetchone()
 
@@ -77,14 +108,11 @@ def holdings(conn, day, base="EUR"):
     return result
 
 def value_series(conn, start, end, base="EUR"):
-    day = start
-    res = []
-    while day <= end:
-        temp = portfolio_value(conn, day, base)
-        if temp is not None and day.weekday() not in (5,6):
-            res.append({"day": day, "value": temp})
-        day += timedelta(days=1)
-    return res
+    rows = conn.execute(SERIES_QUERY, (start, end, base)).fetchall()
+    result = []
+    for day, value in rows:
+        result.append({"day": day, "value": float(value)})
+    return result
 
 def cash_flow(conn, day, base):
     row = conn.execute("""

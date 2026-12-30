@@ -1,6 +1,6 @@
 from datetime import date
 import pytest
-from analytics.valuation import portfolio_value, holdings, cash_flow, price_in_base
+from analytics.valuation import portfolio_value, holdings, cash_flow, price_in_base, value_series
 
 
 def test_portfolio_value_eur(portfolio):
@@ -50,3 +50,9 @@ def test_holdings_carries_forward(portfolio):
     rows = holdings(portfolio, date(2026, 12, 9), "EUR")
     assert len(rows) == 2
     assert rows[0]["value"] == pytest.approx(2232.73, abs=0.01)
+
+def test_value_series_matches_single_days(portfolio):
+    series = value_series(portfolio, date(2026, 12, 8), date(2026, 12, 14), "HKD")
+    assert len(series) == 5
+    for row in series:
+        assert row["value"] == pytest.approx(portfolio_value(portfolio, row["day"], "HKD"))
