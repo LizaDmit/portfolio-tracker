@@ -13,8 +13,8 @@ export type Performance = {
   volatility: number;
 };
 
-export async function getPerformance(start: string, end: string): Promise<Performance> {
-  const response = await fetch(`${API_URL}/performance?start=${start}&end=${end}`);
+export async function getPerformance(start: string, end: string, base: string): Promise<Performance> {
+  const response = await fetch(`${API_URL}/performance?start=${start}&end=${end}&base=${base}`);
   if (!response.ok) {
     throw new Error(`API error: ${response.status}`);
   }
@@ -28,8 +28,8 @@ export type Holding = {
   value: number;
 };
 
-export async function getHoldings(day: string): Promise<Holding[]> {
-  const response = await fetch(`${API_URL}/holdings?day=${day}`);
+export async function getHoldings(day: string, base: string): Promise<Holding[]> {
+  const response = await fetch(`${API_URL}/holdings?day=${day}&base=${base}`);
   if (!response.ok) {
     throw new Error(`API error: ${response.status}`);
   }

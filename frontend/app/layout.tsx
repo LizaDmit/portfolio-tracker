@@ -1,17 +1,10 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import Link from "next/link";
+import { Figtree } from "next/font/google";
+import Navigation from "@/components/Navigation";
+import Skyline from "@/components/Skyline";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Portfolio Tracker",
@@ -20,15 +13,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">
-        <nav className="flex gap-6 border-b px-8 py-4">
-          <Link href="/">Dashboard</Link>
-          <Link href="/data-health">Data health</Link>
-        </nav>
+    <html lang="en" className={`${figtree.variable} h-full antialiased`}>
+      <body className="relative isolate min-h-full">
+        <Skyline />
+        <Navigation />
         {children}
       </body>
     </html>
