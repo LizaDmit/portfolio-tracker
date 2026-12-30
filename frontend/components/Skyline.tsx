@@ -25,7 +25,8 @@ function makeRow(seed: number, minHeight: number, maxHeight: number, minWidth: n
   return row;
 }
 
-function makeWindows(seed: number, share: number) {
+// removeEvery = 4 switches off every 4th light, so 75% stay on
+function makeWindows(seed: number, share: number, removeEvery: number) {
   const random = makeRandom(seed);
   const lights: { x: number; y: number; color: string; opacity: number }[] = [];
   for (let y = 2; y < 100; y += 5) {
@@ -36,20 +37,27 @@ function makeWindows(seed: number, share: number) {
       }
     }
   }
-  return lights;
+  return lights.filter((light, i) => (i + 1) % removeEvery !== 0);
 }
 
 const farRow = makeRow(11, 110, 215, 14, 34);
 const middleRow = makeRow(77, 70, 165, 18, 42);
 const nearRow = makeRow(42, 25, 100, 26, 62);
-const windowSets = [makeWindows(7, 0.34), makeWindows(23, 0.5), makeWindows(99, 0.22)];
+// Each layer has three window patterns, so the buildings don't all look the same
+const windowSets = {
+  front: [makeWindows(7, 0.34, 4), makeWindows(23, 0.5, 4), makeWindows(99, 0.22, 4)], // 75% of the lights
+  middle: [makeWindows(7, 0.34, 10), makeWindows(23, 0.5, 10), makeWindows(99, 0.22, 10)], // 90% of the lights
+};
 const spokes = [0, 30, 60, 90, 120, 150];
 
-function Row({ buildings, fill, light }: { buildings: Building[]; fill: string; light: number }) {
+// Without "windows" the buildings stay dark
+function Row({ buildings, fill, windows, light = 1 }: { buildings: Building[]; fill: string; windows?: "front" | "middle"; light?: number }) {
   return buildings.map((b) => (
     <g key={b.x}>
       <rect x={b.x} y={WATER - b.height} width={b.width} height={b.height} fill={fill} />
-      <rect x={b.x} y={WATER - b.height} width={b.width} height={b.height} fill={`url(#windows${b.windows})`} opacity={light} />
+      {windows && (
+        <rect x={b.x} y={WATER - b.height} width={b.width} height={b.height} fill={`url(#${windows}${b.windows})`} opacity={light} />
+      )}
     </g>
   ));
 }
@@ -58,7 +66,18 @@ function Tower({ d, windows = 1 }: { d: string; windows?: number }) {
   return (
     <>
       <path d={d} fill="url(#tower)" stroke="#8fd8ea" strokeOpacity="0.35" />
-      <path d={d} fill={`url(#windows${windows})`} />
+      <path d={d} fill={`url(#front${windows})`} />
+    </>
+  );
+}
+
+// A thin needle that gets narrower towards the top
+function Mast({ x, base, top, width, color = "#d9fbff" }: { x: number; base: number; top: number; width: number; color?: string }) {
+  const middle = base - (base - top) * 0.4;
+  return (
+    <>
+      <path d={`M${x - width / 2} ${base} L${x - width / 4} ${middle} H${x + width / 4} L${x + width / 2} ${base} Z`} fill={color} opacity="0.65" />
+      <path d={`M${x - width / 4} ${middle} L${x - 0.3} ${top} H${x + 0.3} L${x + width / 4} ${middle} Z`} fill={color} opacity="0.95" />
     </>
   );
 }
@@ -102,6 +121,22 @@ export default function Skyline() {
             <stop offset="0.5" stopColor="#0f3158" />
             <stop offset="1" stopColor="#0a2242" />
           </linearGradient>
+          <linearGradient id="crown" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#d9fbff" stopOpacity="0.1" />
+            <stop offset="1" stopColor="#d9fbff" stopOpacity="0.75" />
+          </linearGradient>
+          <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#c9f3ff" stopOpacity="0.55" />
+            <stop offset="1" stopColor="#5fb4d6" stopOpacity="0.15" />
+          </linearGradient>
+          <linearGradient id="goldLight" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#a87c48" />
+            <stop offset="1" stopColor="#c9a26a" />
+          </linearGradient>
+          <linearGradient id="goldDark" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#7d5830" />
+            <stop offset="1" stopColor="#a07a48" />
+          </linearGradient>
           <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#0e3a5c" stopOpacity="0.15" />
             <stop offset="1" stopColor="#050f24" />
@@ -111,13 +146,15 @@ export default function Skyline() {
             <feDisplacementMap in="SourceGraphic" scale="22" xChannelSelector="R" yChannelSelector="G" />
             <feGaussianBlur stdDeviation="0.9 5" />
           </filter>
-          {windowSets.map((lights, i) => (
-            <pattern key={i} id={`windows${i}`} width="56" height="100" patternUnits="userSpaceOnUse">
-              {lights.map((light) => (
-                <rect key={`${light.x}-${light.y}`} x={light.x} y={light.y} width="1.6" height="2.3" fill={light.color} opacity={light.opacity} />
-              ))}
-            </pattern>
-          ))}
+          {Object.entries(windowSets).map(([layer, sets]) =>
+            sets.map((lights, i) => (
+              <pattern key={`${layer}${i}`} id={`${layer}${i}`} width="56" height="100" patternUnits="userSpaceOnUse">
+                {lights.map((light) => (
+                  <rect key={`${light.x}-${light.y}`} x={light.x} y={light.y} width="1.6" height="2.3" fill={light.color} opacity={light.opacity} />
+                ))}
+              </pattern>
+            )),
+          )}
         </defs>
 
         <rect width="1600" height="900" fill="url(#sky)" />
@@ -131,25 +168,34 @@ export default function Skyline() {
             fill="#0c2b50"
           />
 
-          <Row buildings={farRow} fill="url(#far)" light={0.4} />
+          <Row buildings={farRow} fill="url(#far)" />
           <rect y="400" width="1600" height="240" fill="url(#haze)" />
-          <Row buildings={middleRow} fill="url(#middle)" light={0.7} />
+          <Row buildings={middleRow} fill="url(#middle)" windows="middle" light={0.7} />
 
           <g transform="translate(142 217.6) scale(0.66)">
 
-          {/* The Center: stepped top and neon bands */}
-          <Tower d="M452 640 V395 L462 378 V362 L474 348 H486 L498 362 V378 L508 395 V640 Z" windows={2} />
-          <path d="M480 348 V300" stroke="#d9fbff" strokeWidth="2" />
+          {/* The Center: soft steps, neon bands and a needle */}
+          <Tower
+            d="M452 640 V400 Q453 392 460 386 V378 Q461 370 467 364 V358 Q469 351 475 346 H485 Q491 351 493 358 V364 Q499 370 500 378 V386 Q507 392 508 400 V640 Z"
+            windows={2}
+          />
+          <path d="M460 386 H500 M467 364 H493 M475 346 H485" stroke="#7fe9ff" strokeWidth="1.2" strokeLinecap="round" opacity="0.7" />
+          <Mast x={480} base={346} top={288} width={5} />
           {[410, 440, 470, 500, 530].map((y, i) => (
-            <rect key={y} x="453" y={y} width="54" height="3" fill={i % 2 ? "#c79bff" : "#7fe9ff"} opacity="0.75" />
+            <rect key={y} x="453" y={y} width="54" height="2" fill={i % 2 ? "#c79bff" : "#7fe9ff"} opacity="0.7" />
           ))}
 
-          {/* Two IFC: the tall one with a crown */}
-          <Tower d="M700 640 V330 L705 300 V262 L712 240 V222 H758 V240 L765 262 V300 L770 330 V640 Z" />
-          {[714, 721, 728, 735, 742, 749, 756].map((x, i) => (
-            <path key={x} d={`M${x} 224 V${208 - (3 - Math.abs(3 - i)) * 3}`} stroke="#e9fdff" strokeWidth="2.4" />
-          ))}
-          <rect x="711" y="222" width="48" height="16" fill="#d9fbff" opacity="0.75" />
+          {/* Two IFC: curved shoulders and a crown of fins */}
+          <Tower d="M700 640 V338 C700 310 705 304 705 280 C705 258 711 252 712 232 H758 C759 252 765 258 765 280 C765 304 770 310 770 338 V640 Z" />
+          <path d="M711 234 L713 220 Q735 208 757 220 L759 234 Z" fill="url(#crown)" />
+          {[-22, -16.5, -11, -5.5, 0, 5.5, 11, 16.5, 22].map((offset) => {
+            const x = 735 + offset;
+            const tipX = 735 + offset * 0.88;
+            const tipY = 200 + (offset * offset) / 55;
+            return (
+              <path key={offset} d={`M${x - 1.1} 234 Q${x - 0.9} 216 ${tipX} ${tipY} Q${x + 0.9} 216 ${x + 1.1} 234 Z`} fill="#e9fdff" opacity="0.85" />
+            );
+          })}
 
           {/* HSBC: a frame with triangles */}
           <Tower d="M812 640 V478 H826 V462 H884 V478 H898 V640 Z" windows={0} />
@@ -157,27 +203,34 @@ export default function Skyline() {
             <path key={y} d={`M814 ${y + 16} L834 ${y} L855 ${y + 16} L876 ${y} L896 ${y + 16}`} fill="none" stroke="#ff8f8f" strokeWidth="2.4" opacity="0.85" />
           ))}
 
-          {/* Bank of China Tower: triangles and two masts */}
-          <Tower d="M586 640 V400 L622 364 V318 L658 282 V640 Z" windows={2} />
+          {/* Bank of China Tower: glass roofs, thin triangles and two masts */}
+          <Mast x={645} base={308} top={230} width={3.6} />
+          <Mast x={654} base={298} top={222} width={3.6} />
+          <Tower d="M586 640 V424 L622 388 V330 L658 290 V640 Z" windows={2} />
+          <path d="M586 424 L622 388 V424 Z M622 330 L658 290 V330 Z" fill="url(#glass)" />
           <path
-            d="M586 640 V400 L622 364 V318 L658 282 V640 M586 400 L658 472 L586 544 L658 616 M658 400 L586 472 L658 544 L586 616 M622 364 L658 400 M622 318 L658 354 L622 364"
+            d="M586 424 L658 496 L586 568 L658 640 M658 424 L586 496 L658 568 L586 640 M622 424 L658 377 L622 330 M658 424 L622 377 L658 330 M586 424 H658 M622 330 H658"
             fill="none"
-            stroke="#e6fcff"
-            strokeWidth="2"
-            opacity="0.85"
+            stroke="#d9f6ff"
+            strokeWidth="1.1"
+            strokeLinejoin="round"
+            opacity="0.6"
           />
-          <path d="M646 294 V226 M654 286 V226" stroke="#e6fcff" strokeWidth="2.2" />
+          <path d="M586 640 V424 L622 388 V330 L658 290 V640" fill="none" stroke="#e6fcff" strokeWidth="1.5" strokeLinejoin="round" opacity="0.9" />
 
           </g>
 
-          {/* Central Plaza: pyramid top and mast */}
+          {/* Central Plaza: a lit gold roof with two sides, and a mast */}
           <g transform="translate(-421 217.6) scale(0.66)">
-          <Tower d="M1060 640 V352 L1068 344 H1118 L1126 352 V640 Z" />
-          <path d="M1068 344 L1093 296 L1118 344 Z" fill="#ffd08a" opacity="0.85" />
-          <path d="M1093 296 V236" stroke="#ffe7c2" strokeWidth="2.4" />
+          <Mast x={1093} base={300} top={228} width={4.4} color="#d9c3a0" />
+          <Tower d="M1060 640 V366 Q1060 358 1067 356 V350 H1119 V356 Q1126 358 1126 366 V640 Z" />
+          <path d="M1067 350 L1071 341 H1115 L1119 350 Z" fill="#cfae7c" opacity="0.85" />
+          <path d="M1072 341 Q1087 318 1093 294 V341 Z" fill="url(#goldLight)" />
+          <path d="M1093 294 Q1099 318 1114 341 H1093 Z" fill="url(#goldDark)" />
+          <path d="M1078 331 H1108 M1084 320 H1102 M1088.5 309 H1097.5" stroke="#5a3d18" strokeWidth="0.8" opacity="0.45" />
           </g>
 
-          <Row buildings={nearRow} fill="url(#near)" light={1} />
+          <Row buildings={nearRow} fill="url(#near)" windows="front" />
 
           {/* Observation wheel on the waterfront */}
           <g stroke="#a5f0ec" fill="none" transform="translate(66 160) scale(0.75)">
