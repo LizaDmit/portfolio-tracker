@@ -65,8 +65,24 @@ body {
   width: 100%;
   border: 1px solid rgb(165 240 236 / 0.22);
   border-radius: 0.7rem;
-  background: rgb(4 14 34 / 0.55);
+  background-color: rgb(4 14 34 / 0.55);
   padding: 0.6rem 0.8rem;
+  min-height: 2.9rem; /* same height for text boxes, dates and dropdowns */
+}
+
+/* Dropdowns: hide the browser's arrow and draw our own, with space on the right */
+select.field {
+  appearance: none;
+  padding-right: 2.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23eaf6fb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.9rem center;
+  background-size: 1.15rem;
+}
+
+/* The list that opens is drawn by the browser, so it needs a solid colour */
+select.field option {
+  background-color: var(--background);
 }
 
 :is(a, button, input, select):focus-visible {

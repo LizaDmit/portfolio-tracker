@@ -35,7 +35,7 @@ export default function TransactionForm({ instruments }: { instruments: Instrume
     }
 
     return (
-        <form className="glass grid max-w-md grid-cols-2 gap-x-4 gap-y-5 p-5 sm:p-7" onSubmit={handleSubmit}>
+        <form className="glass grid grid-cols-2 gap-x-4 gap-y-5 p-5 sm:p-7" onSubmit={handleSubmit}>
             <label className="col-span-2 text-sm text-muted">
                 Stock
                 <select
