@@ -1,0 +1,203 @@
+// Hong Kong at night, drawn in code (no photo). It is only decoration, so screen readers skip it.
+const WATER = 640; // height where the city meets the harbour
+
+// Random-looking numbers that are the same on every load
+function makeRandom(seed: number) {
+  let state = seed;
+  return () => {
+    state = (state * 16807) % 2147483647;
+    return state / 2147483647;
+  };
+}
+
+type Building = { x: number; width: number; height: number; windows: number };
+
+function makeRow(seed: number, minHeight: number, maxHeight: number, minWidth: number, maxWidth: number) {
+  const random = makeRandom(seed);
+  const row: Building[] = [];
+  let x = -20;
+  while (x < 1620) {
+    const width = minWidth + random() * (maxWidth - minWidth);
+    const height = minHeight + random() * (maxHeight - minHeight);
+    row.push({ x, width, height, windows: Math.floor(random() * 3) });
+    x += width + random() * 5;
+  }
+  return row;
+}
+
+function makeWindows(seed: number, share: number) {
+  const random = makeRandom(seed);
+  const lights: { x: number; y: number; color: string; opacity: number }[] = [];
+  for (let y = 2; y < 100; y += 5) {
+    for (let x = 2; x < 56; x += 3.5) {
+      if (random() < share) {
+        const color = random() < 0.6 ? "#ffd79a" : "#bdeffa";
+        lights.push({ x, y, color, opacity: 0.25 + random() * 0.75 });
+      }
+    }
+  }
+  return lights;
+}
+
+const farRow = makeRow(11, 110, 215, 14, 34);
+const middleRow = makeRow(77, 70, 165, 18, 42);
+const nearRow = makeRow(42, 25, 100, 26, 62);
+const windowSets = [makeWindows(7, 0.34), makeWindows(23, 0.5), makeWindows(99, 0.22)];
+const spokes = [0, 30, 60, 90, 120, 150];
+
+function Row({ buildings, fill, light }: { buildings: Building[]; fill: string; light: number }) {
+  return buildings.map((b) => (
+    <g key={b.x}>
+      <rect x={b.x} y={WATER - b.height} width={b.width} height={b.height} fill={fill} />
+      <rect x={b.x} y={WATER - b.height} width={b.width} height={b.height} fill={`url(#windows${b.windows})`} opacity={light} />
+    </g>
+  ));
+}
+
+function Tower({ d, windows = 1 }: { d: string; windows?: number }) {
+  return (
+    <>
+      <path d={d} fill="url(#tower)" stroke="#8fd8ea" strokeOpacity="0.35" />
+      <path d={d} fill={`url(#windows${windows})`} />
+    </>
+  );
+}
+
+export default function Skyline() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[1000px] overflow-hidden">
+      <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMin slice" className="h-full w-full">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#06132e" />
+            <stop offset="0.45" stopColor="#0d2f5c" />
+            <stop offset="0.72" stopColor="#1f6480" />
+          </linearGradient>
+          <radialGradient id="glow">
+            <stop offset="0" stopColor="#7fe3dc" stopOpacity="0.55" />
+            <stop offset="1" stopColor="#7fe3dc" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id="warm">
+            <stop offset="0" stopColor="#ffbe7a" stopOpacity="0.4" />
+            <stop offset="1" stopColor="#ffbe7a" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="far" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#1c4a72" />
+            <stop offset="1" stopColor="#2b6c88" />
+          </linearGradient>
+          <linearGradient id="middle" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#123a62" />
+            <stop offset="1" stopColor="#174a70" />
+          </linearGradient>
+          <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#5fc0c8" stopOpacity="0" />
+            <stop offset="1" stopColor="#5fc0c8" stopOpacity="0.35" />
+          </linearGradient>
+          <linearGradient id="near" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#0a2344" />
+            <stop offset="1" stopColor="#0d2d50" />
+          </linearGradient>
+          <linearGradient id="tower" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#17426b" />
+            <stop offset="0.5" stopColor="#0f3158" />
+            <stop offset="1" stopColor="#0a2242" />
+          </linearGradient>
+          <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#0e3a5c" stopOpacity="0.15" />
+            <stop offset="1" stopColor="#050f24" />
+          </linearGradient>
+          <filter id="ripple" x="0" y="0" width="1" height="1">
+            <feTurbulence type="fractalNoise" baseFrequency="0.006 0.12" numOctaves="2" seed="4" />
+            <feDisplacementMap in="SourceGraphic" scale="22" xChannelSelector="R" yChannelSelector="G" />
+            <feGaussianBlur stdDeviation="0.9 5" />
+          </filter>
+          {windowSets.map((lights, i) => (
+            <pattern key={i} id={`windows${i}`} width="56" height="100" patternUnits="userSpaceOnUse">
+              {lights.map((light) => (
+                <rect key={`${light.x}-${light.y}`} x={light.x} y={light.y} width="1.6" height="2.3" fill={light.color} opacity={light.opacity} />
+              ))}
+            </pattern>
+          ))}
+        </defs>
+
+        <rect width="1600" height="900" fill="url(#sky)" />
+        <ellipse cx="800" cy="560" rx="620" ry="330" fill="url(#glow)" />
+        <ellipse cx="560" cy="640" rx="620" ry="130" fill="url(#warm)" />
+
+        <g id="city">
+          {/* The Peak behind the city */}
+          <path
+            d={`M0 ${WATER} V470 C120 420 190 440 280 400 S430 330 520 350 S660 300 760 330 S930 380 1020 350 S1200 400 1300 380 S1500 450 1600 430 V${WATER} Z`}
+            fill="#0c2b50"
+          />
+
+          <Row buildings={farRow} fill="url(#far)" light={0.4} />
+          <rect y="400" width="1600" height="240" fill="url(#haze)" />
+          <Row buildings={middleRow} fill="url(#middle)" light={0.7} />
+
+          <g transform="translate(142 217.6) scale(0.66)">
+
+          {/* The Center: stepped top and neon bands */}
+          <Tower d="M452 640 V395 L462 378 V362 L474 348 H486 L498 362 V378 L508 395 V640 Z" windows={2} />
+          <path d="M480 348 V300" stroke="#d9fbff" strokeWidth="2" />
+          {[410, 440, 470, 500, 530].map((y, i) => (
+            <rect key={y} x="453" y={y} width="54" height="3" fill={i % 2 ? "#c79bff" : "#7fe9ff"} opacity="0.75" />
+          ))}
+
+          {/* Two IFC: the tall one with a crown */}
+          <Tower d="M700 640 V330 L705 300 V262 L712 240 V222 H758 V240 L765 262 V300 L770 330 V640 Z" />
+          {[714, 721, 728, 735, 742, 749, 756].map((x, i) => (
+            <path key={x} d={`M${x} 224 V${208 - (3 - Math.abs(3 - i)) * 3}`} stroke="#e9fdff" strokeWidth="2.4" />
+          ))}
+          <rect x="711" y="222" width="48" height="16" fill="#d9fbff" opacity="0.75" />
+
+          {/* HSBC: a frame with triangles */}
+          <Tower d="M812 640 V478 H826 V462 H884 V478 H898 V640 Z" windows={0} />
+          {[492, 532, 572].map((y) => (
+            <path key={y} d={`M814 ${y + 16} L834 ${y} L855 ${y + 16} L876 ${y} L896 ${y + 16}`} fill="none" stroke="#ff8f8f" strokeWidth="2.4" opacity="0.85" />
+          ))}
+
+          {/* Bank of China Tower: triangles and two masts */}
+          <Tower d="M586 640 V400 L622 364 V318 L658 282 V640 Z" windows={2} />
+          <path
+            d="M586 640 V400 L622 364 V318 L658 282 V640 M586 400 L658 472 L586 544 L658 616 M658 400 L586 472 L658 544 L586 616 M622 364 L658 400 M622 318 L658 354 L622 364"
+            fill="none"
+            stroke="#e6fcff"
+            strokeWidth="2"
+            opacity="0.85"
+          />
+          <path d="M646 294 V226 M654 286 V226" stroke="#e6fcff" strokeWidth="2.2" />
+
+          </g>
+
+          {/* Central Plaza: pyramid top and mast */}
+          <g transform="translate(-421 217.6) scale(0.66)">
+          <Tower d="M1060 640 V352 L1068 344 H1118 L1126 352 V640 Z" />
+          <path d="M1068 344 L1093 296 L1118 344 Z" fill="#ffd08a" opacity="0.85" />
+          <path d="M1093 296 V236" stroke="#ffe7c2" strokeWidth="2.4" />
+          </g>
+
+          <Row buildings={nearRow} fill="url(#near)" light={1} />
+
+          {/* Observation wheel on the waterfront */}
+          <g stroke="#a5f0ec" fill="none" transform="translate(66 160) scale(0.75)">
+            <circle cx="410" cy="588" r="44" strokeWidth="3" />
+            <circle cx="410" cy="588" r="38" strokeWidth="1" opacity="0.6" />
+            {spokes.map((angle) => (
+              <path key={angle} d="M366 588 H454" strokeWidth="0.8" opacity="0.6" transform={`rotate(${angle} 410 588)`} />
+            ))}
+            <path d="M410 588 L390 640 M410 588 L430 640" strokeWidth="3" />
+          </g>
+          <rect x="0" y="636" width="1600" height="4" fill="#ffd79a" opacity="0.55" />
+        </g>
+
+        {/* The harbour: the same city upside down, blurred by waves */}
+        <rect y={WATER} width="1600" height="260" fill="#0a2747" />
+        <g filter="url(#ripple)" opacity="0.85">
+          <use href="#city" transform={`translate(0 ${WATER * 2}) scale(1 -1)`} />
+        </g>
+        <rect y={WATER} width="1600" height="260" fill="url(#water)" />
+      </svg>
+    </div>
+  );
+}

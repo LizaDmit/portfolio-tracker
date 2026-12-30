@@ -12,6 +12,7 @@ export default function TransactionForm({ instruments }: { instruments: Instrume
     const [side, setSide] = useState("BUY");
     const [fee, setFee] = useState("0");
     const amount = Number(quantity) * Number(price);
+    const total = side === "BUY" ? amount + Number(fee) : amount - Number(fee);
     const [message, setMessage] = useState("");
     const router = useRouter();
 
@@ -34,15 +35,14 @@ export default function TransactionForm({ instruments }: { instruments: Instrume
     }
 
     return (
-        <form className="mt-8 flex max-w-sm flex-col gap-2" onSubmit={handleSubmit}>
-            <h2 className="text-xl font-semibold">Add transaction</h2>
-            <label>
+        <form className="glass grid max-w-md grid-cols-2 gap-x-4 gap-y-5 p-5 sm:p-7" onSubmit={handleSubmit}>
+            <label className="col-span-2 text-sm text-muted">
                 Stock
                 <select
                     required
                     value={instrumentId}
                     onChange={(e) => setInstrumentId(e.target.value)}
-                    className="ml-2 border px-2"
+                    className="field mt-1 text-base text-foreground"
                 >
                     <option value="">Choose a stock</option>
                     {instruments.map((instrument) => (
@@ -50,7 +50,7 @@ export default function TransactionForm({ instruments }: { instruments: Instrume
                     ))}
                 </select>
             </label>
-            <label>
+            <label className="text-sm text-muted">
                 Quantity
                 <input
                     required
@@ -58,10 +58,10 @@ export default function TransactionForm({ instruments }: { instruments: Instrume
                     type="number"
                     value={quantity}
                     onChange={(e) => setQuantity(e.target.value)}
-                    className="ml-2 border px-2"
+                    className="field mt-1 text-base text-foreground"
                 />
             </label>
-            <label>
+            <label className="text-sm text-muted">
                 Price
                 <input
                     required
@@ -70,31 +70,31 @@ export default function TransactionForm({ instruments }: { instruments: Instrume
                     step="any"
                     value={price}
                     onChange={(e) => setPrice(e.target.value)}
-                    className="ml-2 border px-2"
+                    className="field mt-1 text-base text-foreground"
                 />
             </label>
-            <label>
-                Trade Date
+            <label className="text-sm text-muted">
+                Trade date
                 <input
                     required
                     type="date"
                     value={tradeDate}
                     onChange={(e) => setTradeDate(e.target.value)}
-                    className="ml-2 border px-2"
+                    className="field mt-1 text-base text-foreground"
                 />
             </label>
-            <label>
+            <label className="text-sm text-muted">
                 Side
                 <select
                     value={side}
                     onChange={(e) => setSide(e.target.value)}
-                    className="ml-2 border px-2"
+                    className="field mt-1 text-base text-foreground"
                 >
                     <option value="BUY">Buy</option>
                     <option value="SELL">Sell</option>
                 </select>
             </label>
-            <label>
+            <label className="text-sm text-muted">
                 Fee
                 <input
                     required
@@ -103,12 +103,16 @@ export default function TransactionForm({ instruments }: { instruments: Instrume
                     step="any"
                     value={fee}
                     onChange={(e) => setFee(e.target.value)}
-                    className="ml-2 border px-2"
+                    className="field mt-1 text-base text-foreground"
                 />
             </label>
-            <p>Total: {side === "BUY" ? amount + Number(fee) : amount - Number(fee)}</p>
-            <button type="submit" className="rounded bg-blue-600 px-4 py-2 text-white">Save</button>
-            <p >{message}</p>
+            <p className="self-end pb-2 text-right">
+                Total: <span className="font-semibold tabular-nums">{total.toFixed(2)}</span>
+            </p>
+            <button type="submit" className="col-span-2 rounded-full bg-mint px-4 py-3 font-semibold text-background hover:brightness-110">
+                Save
+            </button>
+            <p role="status" className="col-span-2 text-sm empty:hidden">{message}</p>
         </form>
     );
 }

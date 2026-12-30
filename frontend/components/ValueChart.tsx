@@ -1,20 +1,24 @@
 "use client";
 
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { formatDay, formatMoney } from "@/lib/format";
+import { axis, tooltipStyle } from "@/lib/chartStyle";
 
-export default function ValueChart({ series }: { series: { day: string; value: number }[] }) {
+export default function ValueChart({ series, base }: { series: { day: string; value: number }[]; base: string }) {
   return (
-    <div className="mt-8">
-      <h2 className="mb-2 text-xl font-semibold">Portfolio value (EUR)</h2>
-      <ResponsiveContainer width="100%" height={300}>
-        <LineChart data={series}>
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="day" />
-          <YAxis domain={["auto", "auto"]} />
-          <Tooltip />
-          <Line dataKey="value" stroke="#2563eb" />
-        </LineChart>
-      </ResponsiveContainer>
-    </div>
+    <ResponsiveContainer width="100%" height={210}>
+      <AreaChart data={series} margin={{ top: 24, right: 8, bottom: 0, left: 8 }}>
+        <defs>
+          <linearGradient id="valueFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#a5f0ec" stopOpacity={0.45} />
+            <stop offset="1" stopColor="#a5f0ec" stopOpacity={0} />
+          </linearGradient>
+        </defs>
+        <XAxis dataKey="day" tickFormatter={formatDay} minTickGap={36} {...axis} />
+        <YAxis hide domain={[0, "auto"]} />
+        <Tooltip labelFormatter={(day) => formatDay(String(day))} formatter={(v) => formatMoney(Number(v), base)} {...tooltipStyle} />
+        <Area dataKey="value" name="Value" type="monotone" stroke="#a5f0ec" strokeWidth={2.5} fill="url(#valueFill)" />
+      </AreaChart>
+    </ResponsiveContainer>
   );
 }
