@@ -15,7 +15,7 @@ A web app that monitors an investment portfolio, accounting for both stock price
 
 ![Dashboard with portfolio value, return and a currency switch](docs/dashboard.png)
 
-![Comparison with the S&P 500, drop from the peak, profit and loss, and holdings](docs/holdings.png)
+![Comparison with the S&P 500, drop from the peak, profit and loss, and holdings](docs/profit-and-holdings.png)
 
 ![Data health page with a list of missing prices](docs/data-health.png)
 
