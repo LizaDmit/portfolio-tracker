@@ -8,7 +8,7 @@ A web app that monitors an investment portfolio, accounting for both stock price
 
 - **Daily data:** downloads stock prices and exchange rates after each trading day and saves them in PostgreSQL. Running it twice doesn't create duplicates.
 - **Data checks:** looks for missing days, prices that didn't change since the day before, and jumps of more than 25% in a day.
-- **Calculations:** portfolio value in EUR, USD or HKD, return, volatility and biggest drop from a peak. Buying or selling shares doesn't count as a gain or loss.
+- **Calculations:** portfolio value in EUR, USD or HKD, profit and loss, currency effect, return, volatility and biggest drop from a peak. Buying or selling shares doesn't count as a gain or loss.
 - **Dashboard:** shows the portfolio in EUR, USD or HKD, compares it with SPY (an S&P 500 fund), and lists the current holdings and any data problems found.
 
 ## Screenshots
@@ -72,7 +72,6 @@ uv run --env-file ../.env pytest -v
 
 ## What I'd add next
 
-- Profit and loss and the currency effect on the dashboard. Both are already calculated and tested in the backend.
 - A calendar of market holidays, because the missing-day check also flags them.
 
 ## Tech
