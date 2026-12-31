@@ -223,3 +223,31 @@ def prices_in_base(conn, symbol, start, end, base="EUR"):
     for day, price in rows:
         result[day] = float(price)
     return result
+
+def trades_with_rates(conn, day, base="EUR"):
+    rows = conn.execute("""
+        SELECT i.symbol, LOWER(t.side), t.quantity, t.price,
+               COALESCE(fx.rate, 1) / COALESCE(b.rate, 1)            
+        FROM transactions t
+        JOIN instruments i ON i.id = t.instrument_id
+        LEFT JOIN fx_rates fx ON fx.base_currency = 'EUR'
+                             AND fx.quote_currency = i.currency
+                             AND fx.rate_date = (SELECT MAX(rate_date) FROM fx_rates
+                                                 WHERE base_currency = 'EUR'
+                                                   AND quote_currency = i.currency
+                                                   AND rate_date <= t.trade_date)   
+        LEFT JOIN fx_rates b ON b.base_currency = 'EUR'
+                            AND b.quote_currency = %s
+                            AND b.rate_date = (SELECT MAX(rate_date) FROM fx_rates
+                                               WHERE base_currency = 'EUR'
+                                                 AND quote_currency = b.quote_currency
+                                                 AND rate_date <= t.trade_date)    
+        WHERE t.trade_date <= %s
+        ORDER BY t.trade_date, t.id                                     
+    """, (base, day)).fetchall()                      
+    result = {}
+    for symbol, side, qty, price, rate in rows:
+        if symbol not in result:
+            result[symbol] = []
+        result[symbol].append((side, float(qty), float(price), float(rate)))
+    return result

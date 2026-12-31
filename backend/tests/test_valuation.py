@@ -1,6 +1,6 @@
 from datetime import date
 import pytest
-from analytics.valuation import portfolio_value, holdings, cash_flow, price_in_base, value_series, cash_flows, prices_in_base
+from analytics.valuation import portfolio_value, holdings, cash_flow, price_in_base, value_series, cash_flows, prices_in_base, trades_with_rates
 
 
 def test_portfolio_value_eur(portfolio):
@@ -68,3 +68,13 @@ def test_prices_in_base_matches_single_days(portfolio):
     assert list(prices) == [date(2026, 12, 8), date(2026, 12, 9)]
     for day in prices:
         assert prices[day] == pytest.approx(price_in_base(portfolio, "AAPL", day, "HKD"))
+
+def test_trades_with_rates(portfolio):
+    portfolio.execute("""INSERT INTO fx_rates (rate_date, base_currency, quote_currency, rate) VALUES
+        ('2026-12-01', 'EUR', 'USD', 1.25),
+        ('2026-12-01', 'EUR', 'HKD', 10)""")
+    eur = trades_with_rates(portfolio, date(2026, 12, 8), "EUR")
+    hkd = trades_with_rates(portfolio, date(2026, 12, 8), "HKD")
+    assert eur["AAPL"] == [("buy", 10, 230, 1.25)]
+    assert eur["SAP.DE"] == [("buy", 8, 205, 1)]   
+    assert hkd["AAPL"] == [("buy", 10, 230, 0.125)]     
