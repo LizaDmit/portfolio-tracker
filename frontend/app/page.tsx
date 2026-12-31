@@ -4,6 +4,7 @@ import BenchmarkChart from "@/components/BenchmarkChart";
 import CurrencySwitch from "@/components/CurrencySwitch";
 import DrawdownChart from "@/components/DrawdownChart";
 import HoldingsTable from "@/components/HoldingsTable";
+import ProfitTable from "@/components/ProfitTable";
 import SummaryCard from "@/components/SummaryCard";
 import ValueChart from "@/components/ValueChart";
 import { getHoldings, getPerformance } from "@/lib/api";
@@ -61,6 +62,7 @@ async function Details({ searchParams }: { searchParams: SearchParams }) {
         <BenchmarkChart series={perf.series} />
         <DrawdownChart series={perf.series} />
       </div>
+      <ProfitTable holdings={holdings} base={base} />
       <HoldingsTable holdings={holdings} base={base} />
     </>
   );

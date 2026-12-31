@@ -26,6 +26,9 @@ export type Holding = {
   quantity: number;
   close: number;
   value: number;
+  realised: number;
+  unrealised: number;
+  currency: number;
 };
 
 export async function getHoldings(day: string, base: string): Promise<Holding[]> {
