@@ -102,3 +102,14 @@ def test_read_only_blocks_new_transactions(portfolio, monkeypatch):
     })
     app.dependency_overrides.clear()
     assert response.status_code == 403
+
+def test_performance_ignores_weekend_cash_flow(portfolio):
+    portfolio.execute(
+        "INSERT INTO transactions (instrument_id, trade_date, side, quantity, price, fee) "
+        "VALUES (1, '2026-12-12', 'BUY', 5, 236, 0)"
+    )
+    app.dependency_overrides[get_conn] = lambda: portfolio
+    response = client.get("/performance?start=2026-12-08&end=2026-12-15")
+    app.dependency_overrides.clear()
+    assert response.status_code == 200
+    assert response.json()["total_return"] == pytest.approx(0, abs=0.0001)
