@@ -35,6 +35,14 @@ def get_holdings(day: date, base: str = "EUR", conn=Depends(get_conn)):
 def add_transaction(tx: TransactionIn, conn=Depends(get_conn)):
     if os.environ.get("READ_ONLY") == "true":
         raise HTTPException(status_code=403, detail="This demo is read-only")
+    if tx.side == "SELL":
+        owned = conn.execute("""
+            SELECT COALESCE(SUM(CASE WHEN side = 'BUY' THEN t.quantity ELSE -(t.quantity) END), 0)
+            FROM transactions t
+            WHERE instrument_id = %s AND trade_date <= %s
+        """, (tx.instrument_id, tx.trade_date)).fetchone()[0]
+        if owned < tx.quantity:
+            raise HTTPException(status_code=400, detail="You can't sell more shares than you own")
     row = conn.execute(
         "INSERT INTO transactions (instrument_id, trade_date, side, quantity, price, fee) VALUES (%s, %s, %s, %s, %s, %s) RETURNING id",
         (tx.instrument_id, tx.trade_date, tx.side, tx.quantity, tx.price, tx.fee),

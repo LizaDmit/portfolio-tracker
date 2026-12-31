@@ -175,7 +175,11 @@ def price_in_base(conn, symbol, day, base="EUR"):
 
 def cash_flows(conn, start, end, base="EUR"):
     rows = conn.execute("""
-        SELECT t.trade_date,
+        SELECT t.trade_date + CASE EXTRACT(ISODOW FROM t.trade_date)
+                          WHEN 6 THEN 2
+                          WHEN 7 THEN 1
+                          ELSE 0
+                      END AS flow_day,
                SUM(CASE WHEN t.side = 'BUY' THEN t.quantity * t.price + t.fee ELSE -(t.quantity * t.price - t.fee) END
                    / COALESCE(fx.rate, 1) * COALESCE(b.rate, 1))
         FROM transactions t
@@ -193,7 +197,7 @@ def cash_flows(conn, start, end, base="EUR"):
                                                  AND quote_currency = b.quote_currency
                                                  AND rate_date <= t.trade_date)
         WHERE t.trade_date BETWEEN %s AND %s
-        GROUP BY t.trade_date
+        GROUP BY flow_day
     """, (base, start, end)).fetchall()
     result = {}
     for day, amount in rows:
