@@ -1,4 +1,5 @@
 from datetime import date, timedelta
+from analytics.pnl import pnl_in_base
 
 QUERY = """
 WITH holdings AS (
@@ -35,7 +36,8 @@ WITH holdings AS (
     WHERE trade_date <= %s
     GROUP BY instrument_id
 )
-SELECT i.symbol, h.qty, p.close_i, h.qty * p.close_i / COALESCE(fx.rate, 1) * COALESCE(b.rate, 1)
+SELECT i.symbol, h.qty, p.close_i, h.qty * p.close_i / COALESCE(fx.rate, 1) * COALESCE(b.rate, 1),
+                                            COALESCE(fx.rate, 1) / COALESCE(b.rate, 1)
 FROM holdings h
 JOIN instruments i ON i.id = h.instrument_id
 JOIN prices p ON p.instrument_id = h.instrument_id
@@ -96,14 +98,19 @@ def portfolio_value(conn, day, base="EUR"):
 
 def holdings(conn, day, base="EUR"):
     rows = conn.execute(QUERY_H, (day, day, day, base, day)).fetchall()
+    trades = trades_with_rates(conn, day, base)
 
     result = []
-    for symbol, qty, close, value in rows:
+    for symbol, qty, close, value, rate in rows:
+        realised, unrealised, currency = pnl_in_base(trades[symbol], float(close), float(rate))
         result.append({
             "symbol": symbol,
             "quantity": float(qty),
             "close": float(close),
             "value": float(value),
+            "realised": realised,
+            "unrealised": unrealised,
+            "currency": currency,
         })
     return result
 

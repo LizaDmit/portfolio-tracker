@@ -77,4 +77,15 @@ def test_trades_with_rates(portfolio):
     hkd = trades_with_rates(portfolio, date(2026, 12, 8), "HKD")
     assert eur["AAPL"] == [("buy", 10, 230, 1.25)]
     assert eur["SAP.DE"] == [("buy", 8, 205, 1)]   
-    assert hkd["AAPL"] == [("buy", 10, 230, 0.125)]     
+    assert hkd["AAPL"] == [("buy", 10, 230, 0.125)]   
+
+def test_holdings_profit(portfolio):
+    portfolio.execute("""INSERT INTO fx_rates (rate_date, base_currency, quote_currency, rate) VALUES
+        ('2026-12-01', 'EUR', 'USD', 1.25),
+        ('2026-12-10', 'EUR', 'USD', 1.00)""")
+    portfolio.execute("""INSERT INTO prices (instrument_id, price_date, close_i, source) VALUES
+        (1, '2026-12-10', 240, 'test')""")
+    aapl = holdings(portfolio, date(2026, 12, 10), "EUR")[0]
+    assert aapl["realised"] == pytest.approx(0)
+    assert aapl["unrealised"] == pytest.approx(560)
+    assert aapl["currency"] == pytest.approx(460)  
