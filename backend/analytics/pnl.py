@@ -13,3 +13,15 @@ def pnl(trades, current_price):
             cost -= qty*avg
     unrealised = current_price*shares - cost
     return realised, unrealised
+
+def pnl_in_base(trades, price_now, rate_now):
+    local_trades = []
+    base_trades = []
+    for side, qty, price, rate in trades:
+        local_trades.append((side, qty, price))
+        base_trades.append((side, qty, price/rate))            
+    realised_local, unrealised_local = pnl(local_trades, price_now)
+    realised, unrealised = pnl(base_trades, price_now/rate_now) 
+    stock_part = unrealised_local/rate_now
+    currency = unrealised - stock_part
+    return realised, unrealised, currency
