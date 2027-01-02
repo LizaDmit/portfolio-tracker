@@ -9,6 +9,7 @@ A web app that monitors an investment portfolio, accounting for both stock price
 - **Daily data:** downloads stock prices and exchange rates after each trading day and saves them in PostgreSQL. Running it twice doesn't create duplicates.
 - **Data checks:** looks for missing days, prices that didn't change since the day before, and jumps of more than 25% in a day.
 - **Calculations:** portfolio value in EUR, USD or HKD, profit and loss, currency effect, return, volatility and biggest drop from a peak. Buying or selling shares doesn't count as a gain or loss.
+- **Weekly summary:** every Sunday an LLM turns last week's results into 2-3 sentences. A check rejects any text with a number that isn't in the calculated results.
 - **Dashboard:** shows the portfolio in EUR, USD or HKD, compares it with SPY (an S&P 500 fund), splits each stock's profit into stock price and currency, and lists the current holdings and any data problems found.
 
 ## Screenshots
@@ -27,12 +28,18 @@ flowchart LR
   ecb[Frankfurter: exchange rates]
   pipeline[Python pipeline, runs daily on GitHub Actions]
   db[(PostgreSQL on Neon)]
+  summary[Weekly summary job on GitHub Actions]
+  llm[LLM: writes the text]
   api[FastAPI on Vercel]
   web[Next.js dashboard on Vercel]
 
   yahoo --> pipeline
   ecb --> pipeline
   pipeline --> db
+  db --> summary
+  summary --> llm
+  llm --> summary
+  summary --> db
   db --> api
   api --> web
 ```
@@ -67,6 +74,7 @@ uv run --env-file ../.env pytest -v
 - **Missing prices:** on weekends and holidays the app uses the last known price and exchange rate.
 - **Fair return:** the return is time-weighted, so adding or taking out money doesn't look like a gain or loss.
 - **One place for calculations:** all numbers are calculated and tested in the backend. The dashboard only shows them.
+- **The LLM never calculates:** it only gets finished numbers. If its text contains any other number, the job asks again, up to 3 times, and then stops without saving. The check doesn't see whether a number is next to the right stock.
 - **Tests without internet:** the tests use fake downloads, so they don't fail when Yahoo Finance is down.
 - **Read-only demo:** the live link is public, so the API refuses new transactions there.
 

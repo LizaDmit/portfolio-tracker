@@ -86,3 +86,17 @@ export async function createTransaction(tx: NewTransaction) {
     throw new Error(`API error: ${response.status}`);
   }
 }
+
+export type WeeklySummary = {
+  week_end: string;
+  base: string;
+  text: string;
+};
+
+export async function getWeeklySummary(base: string): Promise<WeeklySummary | null> {
+  const response = await fetch(`${API_URL}/weekly-summary?base=${base}`);
+  if (!response.ok) {
+    return null;
+  }
+  return response.json();
+}

@@ -54,6 +54,12 @@ body {
   box-shadow: 0 24px 60px rgb(0 6 20 / 0.45), 0 0 28px rgb(120 230 225 / 0.14);
 }
 
+/* Lighter glass card, for the weekly summary */
+.glass-light {
+  border-color: rgb(165 240 236 / 0.35);
+  background: linear-gradient(160deg, rgb(160 208 240 / 0.44), rgb(90 140 195 / 0.5));
+}
+
 /* Smaller card inside a glass card */
 .tile {
   border: 1px solid rgb(165 240 236 / 0.12);

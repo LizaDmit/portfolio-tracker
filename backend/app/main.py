@@ -106,3 +106,16 @@ def instruments(conn=Depends(get_conn)):
     for id, symbol in rows:
         result.append({"id": id, "symbol": symbol})
     return result
+
+@app.get("/weekly-summary")
+def weekly_summary(base: str = "EUR", conn=Depends(get_conn)):
+    row = conn.execute("""
+        SELECT week_end, summary_text
+        FROM weekly_summaries
+        WHERE base_currency = %s
+        ORDER BY week_end DESC
+        LIMIT 1
+    """, (base,)).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="No summary yet")
+    return {"week_end": row[0], "base": base, "text": row[1]}
