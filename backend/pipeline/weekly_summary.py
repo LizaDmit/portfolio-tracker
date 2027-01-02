@@ -1,6 +1,9 @@
 import os
+from datetime import date, timedelta
 import httpx
+import psycopg
 from analytics.number_check import unknown_numbers
+from analytics.weekly import weekly_facts
 
 URL = "https://hkust.azure-api.net/hkust-genai/v1/chat/completions"
 
@@ -58,3 +61,22 @@ def save_summary(conn, week_end, base, text):
         DO UPDATE SET summary_text = EXCLUDED.summary_text, created_at = now()
     """, (week_end, base, text))
     conn.commit()
+
+def last_friday(day):
+    while day.weekday() != 4:
+        day = day - timedelta(days=1)
+    return day
+
+
+def main():
+    week_end = last_friday(date.today())
+    with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+        for base in ["EUR", "USD", "HKD"]:
+            facts = weekly_facts(conn, week_end, base)
+            text = write_summary(facts)
+            save_summary(conn, week_end, base, text)
+            print(week_end, base, text)
+
+
+if __name__ == "__main__":
+    main()
