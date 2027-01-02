@@ -7,7 +7,8 @@ import HoldingsTable from "@/components/HoldingsTable";
 import ProfitTable from "@/components/ProfitTable";
 import SummaryCard from "@/components/SummaryCard";
 import ValueChart from "@/components/ValueChart";
-import { getHoldings, getPerformance } from "@/lib/api";
+import WeeklySummaryCard from "@/components/WeeklySummaryCard";
+import { getHoldings, getPerformance, getWeeklySummary } from "@/lib/api";
 import { formatMoney, formatPercent } from "@/lib/format";
 
 const START = "2026-12-01";
@@ -56,8 +57,10 @@ async function Details({ searchParams }: { searchParams: SearchParams }) {
   const today = await getToday();
   const perf = await getPerformance(START, today, base);
   const holdings = await getHoldings(today, base);
+  const summary = await getWeeklySummary(base);
   return (
     <>
+      {summary && <WeeklySummaryCard summary={summary} />}
       <div className="grid gap-6 lg:grid-cols-2">
         <BenchmarkChart series={perf.series} />
         <DrawdownChart series={perf.series} />
