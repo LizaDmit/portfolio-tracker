@@ -1,4 +1,6 @@
 import pytest
+from datetime import date
+from pipeline.weekly_summary import save_summary
 from fastapi.testclient import TestClient
 from app.main import app
 from app.db import get_conn
@@ -131,3 +133,19 @@ def test_can_sell_all_shares(portfolio):
     })
     app.dependency_overrides.clear()
     assert response.status_code == 201
+
+def test_weekly_summary_newest(db):
+    save_summary(db, date(2026, 12, 25), "EUR", "new text")
+    save_summary(db, date(2026, 12, 18), "EUR", "old text")
+    app.dependency_overrides[get_conn] = lambda: db
+    response = client.get("/weekly-summary?base=EUR")
+    app.dependency_overrides.clear()
+    assert response.status_code == 200
+    assert response.json()["text"] == "new text"
+
+
+def test_weekly_summary_missing(db):
+    app.dependency_overrides[get_conn] = lambda: db
+    response = client.get("/weekly-summary?base=USD")
+    app.dependency_overrides.clear()
+    assert response.status_code == 404
