@@ -1,4 +1,4 @@
-DROP TABLE IF EXISTS quality_issues, pipeline_runs, fx_rates, prices, transactions, instruments;
+DROP TABLE IF EXISTS weekly_summaries, quality_issues, pipeline_runs, fx_rates, prices, transactions, instruments;
 
 CREATE TABLE instruments (id SERIAL PRIMARY KEY, 
                         symbol TEXT NOT NULL UNIQUE,
@@ -46,6 +46,13 @@ CREATE TABLE quality_issues (id SERIAL PRIMARY KEY,
                             UNIQUE (instrument_id, issue_date, check_name));
 
 CREATE INDEX idx_transactions_instrument_date ON transactions (instrument_id, trade_date);
+
+CREATE TABLE weekly_summaries (id SERIAL PRIMARY KEY,
+                               week_end DATE NOT NULL,
+                               base_currency TEXT NOT NULL CHECK (base_currency ~ '^[A-Z]{3}$'),
+                               summary_text TEXT NOT NULL,
+                               created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                               UNIQUE (week_end, base_currency));
 
 
 
