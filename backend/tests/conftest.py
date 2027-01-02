@@ -25,7 +25,7 @@ def db(monkeypatch):
     monkeypatch.setenv("DATABASE_URL", os.environ["TEST_DATABASE_URL"])
     conn = psycopg.connect(os.environ["TEST_DATABASE_URL"])
     conn.execute(
-        "TRUNCATE quality_issues, prices, fx_rates, transactions, "
+        "TRUNCATE weekly_summaries, quality_issues, prices, fx_rates, transactions, "
         "pipeline_runs, instruments RESTART IDENTITY CASCADE"
     )
     conn.commit()

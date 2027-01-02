@@ -49,3 +49,12 @@ def write_summary(facts):
         if unknown_numbers(text, facts) == []:
             return text
     raise ValueError("The LLM used wrong numbers 3 times")
+
+def save_summary(conn, week_end, base, text):
+    conn.execute("""
+        INSERT INTO weekly_summaries (week_end, base_currency, summary_text)
+        VALUES (%s, %s, %s)
+        ON CONFLICT (week_end, base_currency)
+        DO UPDATE SET summary_text = EXCLUDED.summary_text, created_at = now()
+    """, (week_end, base, text))
+    conn.commit()
